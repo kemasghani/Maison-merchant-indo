@@ -1,0 +1,67 @@
+---
+/**
+ * Halaman asli dan konsep kami dalam dua ponsel. Keduanya bisa digulir, dan bergerak bersama selama pilihannya aktif.
+ */
+import { getImage } from 'astro:assets';
+import { gambarKarya, potongan, type Karya } from '@/data/karya';
+interface Props { karya: Karya }
+const { karya: k } = Astro.props;
+const ubin = (sisi: 'before' | 'after') =>
+  Promise.all(potongan(k.slug, sisi).map(async (src) => {
+    const g = await getImage({ src, width: Math.min(640, src.width), format: 'webp', quality: 76 });
+    return { src: g.src, width: g.attributes.width, height: g.attributes.height };
+  }));
+const [lama, baru] = await Promise.all([ubin('before'), ubin('after')]);
+const bar = await getImage({ src: gambarKarya(k.slug, 'after-mobile-bar'), width: 640, format: 'webp', quality: 82 });
+const sisi = [
+  { kunci: 'lama', nama: 'Halaman asli', ubin: lama, alt: `Halaman produk ${k.brand} yang asli` },
+  { kunci: 'baru', nama: 'Konsep kami', ubin: baru, alt: `Konsep halaman produk ${k.brand} dari kami` },
+];
+---
+<div class="pasangan" data-pasangan>
+  {sisi.map((s) => (
+    <figure class={`pasangan__${s.kunci}`}>
+      <figcaption>{s.nama}</figcaption>
+      <div class="ponsel">
+        <div class="ponsel__layar" tabindex="0" role="group" aria-label={`${s.alt}, bisa digulir`} data-layar>
+          {s.ubin.map((u, i) => <img src={u.src} width={u.width} height={u.height} alt={i === 0 ? s.alt : ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />)}
+        </div>
+        {s.kunci === 'baru' && <img class="ponsel__bar" src={bar.src} width={bar.attributes.width} height={bar.attributes.height} alt="" loading="lazy" decoding="async" />}
+      </div>
+    </figure>
+  ))}
+  <label><input type="checkbox" checked data-bareng /> Gulir keduanya bersamaan</label>
+</div>
+<script>
+  for (const p of document.querySelectorAll<HTMLElement>('[data-pasangan]')) {
+    const layar = [...p.querySelectorAll<HTMLElement>('[data-layar]')];
+    const bareng = p.querySelector<HTMLInputElement>('[data-bareng]')!;
+    let pemimpin: HTMLElement | null = null;
+    let frame = 0;
+    for (const el of layar) {
+      const pimpin = () => (pemimpin = el);
+      el.addEventListener('pointerenter', pimpin);
+      el.addEventListener('focus', pimpin);
+      el.addEventListener('touchstart', pimpin, { passive: true });
+      el.addEventListener('scroll', () => {
+        if (!bareng.checked || (pemimpin && pemimpin !== el)) return;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const rasio = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
+          for (const lain of layar) if (lain !== el) lain.scrollTop = rasio * (lain.scrollHeight - lain.clientHeight);
+        });
+      }, { passive: true });
+    }
+  }
+</script>
+<style>
+  .pasangan { display: grid; grid-template-columns: repeat(2, minmax(0, 24rem)); justify-content: center; gap: 1.25rem clamp(0.75rem, 4vw, 4rem); }
+  figcaption { font-weight: 700; margin-bottom: 0.75rem; }
+  .ponsel { position: relative; height: clamp(24rem, 72svh, 48rem); border: clamp(4px, 0.6vw, 8px) solid var(--tinta); border-radius: clamp(1.25rem, 3vw, 2.4rem); overflow: hidden; background: var(--putih); isolation: isolate; }
+  .ponsel__layar { height: 100%; overflow-y: auto; scrollbar-width: thin; }
+  .ponsel__layar:focus-visible { outline-offset: -6px; }
+  .ponsel__layar img { width: 100%; height: auto; }
+  .ponsel__bar { position: absolute; inset: auto 0 0; width: 100%; height: auto; pointer-events: none; }
+  label { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+  input { width: 1.25rem; height: 1.25rem; accent-color: var(--tinta); }
+</style>

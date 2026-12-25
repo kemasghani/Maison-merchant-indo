@@ -1,0 +1,79 @@
+---
+/** Kalkulator biaya: marketplace dan website, dengan tarif resmi yang bisa dicek. Hasil awal dihitung saat build. */
+import { hitung, kesimpulan, rupiah } from '@/lib/hitung';
+import { dicek, persen, shopee, shopify, tokopedia } from '@/data/fakta';
+const awal = { penjualan: 50_000_000, pesanan: 250, potonganMarketplace: 8, gateway: 2 };
+const tarif = { prosesPesanan: shopee.proses, langgananWebsite: shopify.bulanan, transaksiWebsite: shopify.transaksi };
+const h = hitung(awal, tarif);
+const maks = Math.max(h.marketplace, h.website);
+---
+<div class="hitung" data-hitung data-tarif={JSON.stringify(tarif)}>
+  <div class="hitung__isi">
+    <h3>Hitung biaya jualan sebulan</h3>
+    <div class="hitung__dua">
+      <label>Penjualan sebulan<input type="text" inputmode="numeric" value={rupiah(awal.penjualan)} data-i="penjualan" autocomplete="off" /></label>
+      <label>Jumlah pesanan<input type="text" inputmode="numeric" value={awal.pesanan} data-i="pesanan" autocomplete="off" /></label>
+    </div>
+    <label class="geser"><span>Potongan marketplace <output data-o="potonganMarketplace">{persen(awal.potonganMarketplace)}</output></span>
+      <input type="range" min="2.5" max="25" step="0.5" value={awal.potonganMarketplace} data-i="potonganMarketplace" /></label>
+    <label class="geser"><span>Biaya payment gateway <output data-o="gateway">{persen(awal.gateway)}</output></span>
+      <input type="range" min="0" max="5" step="0.1" value={awal.gateway} data-i="gateway" /></label>
+  </div>
+  <div class="hitung__hasil" role="status">
+    <div><p>Lewat marketplace <b data-h="marketplace">{rupiah(h.marketplace)}</b></p><span class="batang"><i data-b="marketplace" style={`--p:${h.marketplace / maks}`}></i></span></div>
+    <div><p>Lewat website sendiri <b data-h="website">{rupiah(h.website)}</b></p><span class="batang batang--web"><i data-b="website" style={`--p:${h.website / maks}`}></i></span></div>
+    <p class="hitung__kata" data-kata>{kesimpulan(h.selisih)}</p>
+  </div>
+  <p class="catatan hitung__catatan">
+    Potongan dasar <a href={shopee.url}>Shopee</a> untuk penjual Non-Star dan Star {persen(shopee.bawah)} sampai {persen(shopee.atas)} ditambah {rupiah(shopee.proses)} per pesanan, belum termasuk program tambahan. <a href={tokopedia.url}>Tokopedia</a> punya tarif sendiri per kategori. Biaya website memakai paket {shopify.paket} <a href={shopify.url}>Shopify</a> {rupiah(shopify.bulanan)} sebulan dan biaya transaksi {shopify.transaksi}%. Biaya gateway hanya perkiraan, jadi sesuaikan dengan penawaran yang kamu terima. Pembuatan toko, iklan, dan ongkir belum dihitung. Tarif dicek {dicek}.
+  </p>
+</div>
+<script>
+  import { angka, hitung, kesimpulan, rupiah, type Isian } from '@/lib/hitung';
+  const akar = document.querySelector<HTMLElement>('[data-hitung]')!;
+  const tarif = JSON.parse(akar.dataset.tarif!);
+  const $ = <T extends HTMLElement>(s: string) => akar.querySelector<T>(s)!;
+  const isian = [...akar.querySelectorAll<HTMLInputElement>('[data-i]')];
+  const baca = (el: HTMLInputElement) => (el.type === 'range' ? el.valueAsNumber : angka(el.value));
+  function segarkan() {
+    const v = Object.fromEntries(isian.map((el) => [el.dataset.i, baca(el)])) as unknown as Isian;
+    const h = hitung(v, tarif);
+    const maks = Math.max(h.marketplace, h.website, 1);
+    for (const k of ['marketplace', 'website'] as const) {
+      $(`[data-h=${k}]`).textContent = rupiah(h[k]);
+      $(`[data-b=${k}]`).style.setProperty('--p', String(h[k] / maks));
+    }
+    for (const o of akar.querySelectorAll<HTMLElement>('[data-o]')) o.textContent = `${String(v[o.dataset.o as keyof Isian]).replace('.', ',')}%`;
+    $('[data-kata]').textContent = kesimpulan(h.selisih);
+  }
+  akar.addEventListener('input', segarkan);
+  akar.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.dataset.i === 'penjualan') el.value = rupiah(angka(el.value));
+    if (el.dataset.i === 'pesanan') el.value = String(angka(el.value));
+  });
+  addEventListener('pageshow', segarkan);
+</script>
+<style>
+  .hitung { display: grid; gap: 2rem; background: var(--putih); border: 2px solid var(--tinta); border-radius: var(--r-besar); padding: clamp(1.25rem, 0.8rem + 2vw, 2.75rem); }
+  .hitung h3 { font-size: var(--t-3); font-weight: 800; }
+  .hitung__isi { display: grid; gap: 1.35rem; align-content: start; }
+  .hitung__dua { display: grid; gap: 1rem; }
+  label { font-weight: 600; display: grid; gap: 0.45rem; }
+  input[type='text'] { min-height: 3.25rem; width: 100%; padding: 0.5rem 1rem; border: 2px solid var(--garis-kuat); border-radius: var(--r); background: var(--putih); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  input[type='text']:focus-visible { border-color: var(--tinta); }
+  .geser span { display: flex; justify-content: space-between; gap: 1rem; }
+  output { font-weight: 800; font-variant-numeric: tabular-nums; }
+  input[type='range'] { width: 100%; height: 2.75rem; accent-color: var(--tinta); cursor: pointer; margin: 0; }
+  .hitung__hasil { display: grid; gap: 1.5rem; align-content: center; }
+  .hitung__hasil p { font-weight: 600; }
+  .hitung__hasil b { display: block; font-weight: 800; font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.75rem); letter-spacing: -0.045em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .batang { display: block; height: 1.5rem; margin-top: 0.5rem; background: var(--kertas); border-radius: 0.4rem; overflow: hidden; }
+  .batang i { display: block; height: 100%; background: var(--tinta); transform: scaleX(var(--p)); transform-origin: left; transition: transform 0.35s var(--keluar); }
+  .batang--web i { background: var(--api); }
+  .hitung__kata { font-size: var(--t-besar); line-height: 1.4; }
+  .hitung__catatan { border-top: 1px solid var(--garis); padding-top: 1.25rem; }
+  .hitung__catatan a { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 40em) { .hitung__dua { grid-template-columns: 1.4fr 1fr; } }
+  @media (min-width: 62em) { .hitung { grid-template-columns: 1fr 1fr; gap: 2.5rem 4.5rem; } .hitung__catatan { grid-column: 1 / -1; } }
+</style>

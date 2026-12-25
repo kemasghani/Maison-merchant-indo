@@ -1,0 +1,27 @@
+{
+  "name": "firecommerce-id",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Situs jasa pembuatan website ecommerce FireCommerce untuk brand Indonesia (Astro, Cloudflare Workers).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "preview:worker": "npm run build && wrangler dev",
+    "test": "node --test src/lib/*.test.ts",
+    "deploy": "npm test && npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

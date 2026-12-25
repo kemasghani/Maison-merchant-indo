@@ -1,0 +1,26 @@
+---
+/** Ilustrasi produk untuk pratinjau toko. Warna mengikuti --a (utama), --b (kedua), --c (label) dari tokonya. */
+interface Props { nama: 'kopi' | 'sambal' | 'kue' | 'serum' | 'krim' | 'sabun' | 'kaos' | 'tas' | 'topi' | 'lampu' | 'vas' | 'lilin'; besar?: boolean }
+const { nama, besar } = Astro.props;
+---
+<svg viewBox="0 0 200 220" aria-hidden="true" class="produk">
+  {nama === 'kopi' && <g>
+    <path fill="var(--a)" d="M46 34h108l10 162a10 10 0 0 1-10 10H46a10 10 0 0 1-10-10Z" />
+    <path fill="var(--tinta)" d="M44 18h112v24H44z" /><path fill="var(--putih)" opacity=".25" d="M44 28h112v3H44z" />
+    <path fill="var(--c)" d="M55 74h90v92H55z" />
+    <path fill="var(--a)" d="M100 118c14 0 24 8 24 16s-10 16-24 16-24-8-24-16 10-16 24-16Z" /><path fill="none" stroke="var(--c)" stroke-width="4" d="M80 137c10-10 28 6 40-7" />
+  </g>}
+  {nama === 'sambal' && <g><path fill="var(--tinta)" d="M70 26h60v28H70z" /><path fill="var(--b)" d="M62 54h76c12 10 18 20 18 34v102a14 14 0 0 1-14 14H58a14 14 0 0 1-14-14V88c0-14 6-24 18-34Z" /><path fill="var(--c)" d="M44 100h112v64H44z" /><path fill="none" stroke="var(--b)" stroke-width="10" stroke-linecap="round" d="M74 146c18 2 44-4 52-26" /></g>}
+  {nama === 'kue' && <g><path fill="var(--tinta)" d="M48 40h104v30H48z" /><rect x="40" y="70" width="120" height="134" rx="16" fill="var(--c)" /><g fill="var(--a)"><circle cx="72" cy="104" r="17" /><circle cx="112" cy="102" r="17" /><circle cx="140" cy="130" r="17" /><circle cx="90" cy="138" r="17" /><circle cx="62" cy="170" r="17" /><circle cx="122" cy="168" r="17" /></g></g>}
+  {nama === 'serum' && <g><path fill="var(--tinta)" d="M86 8h28a6 6 0 0 1 6 6v34H80V14a6 6 0 0 1 6-6Z" /><path fill="var(--b)" d="M76 48h48v22H76z" /><path fill="var(--a)" d="M70 70h60c12 6 18 14 18 26v96a14 14 0 0 1-14 14H66a14 14 0 0 1-14-14V96c0-12 6-20 18-26Z" /><path fill="var(--c)" d="M52 108h96v62H52z" /><path fill="var(--putih)" opacity=".35" d="M62 88h7v108h-7z" /></g>}
+  {nama === 'krim' && <g><rect x="34" y="66" width="132" height="44" rx="8" fill="var(--tinta)" /><path fill="var(--b)" d="M40 110h120v64a26 26 0 0 1-26 26H66a26 26 0 0 1-26-26Z" /><path fill="var(--c)" d="M58 130h84v36H58z" /></g>}
+  {nama === 'sabun' && <g><path fill="var(--a)" d="M52 18h96l-10 146H62Z" /><path fill="var(--tinta)" d="M64 164h72v40H64z" /><path fill="var(--c)" d="M70 56h60v62H70z" /><path fill="var(--tinta)" opacity=".2" d="M52 18h96l-1 12H53z" /></g>}
+  {nama === 'kaos' && <g><path fill="var(--a)" d="M70 24 24 48 8 98l32 12 8-18v112h104V92l8 18 32-12-16-50-46-24c-4 18-16 26-30 26S74 42 70 24Z" /><path fill="none" stroke="var(--tinta)" stroke-width="5" d="M70 24c4 18 16 27 30 27s26-9 30-27" /><path fill="var(--c)" d="M66 92h68v34H66z" /></g>}
+  {nama === 'tas' && <g><path fill="none" stroke="var(--tinta)" stroke-width="9" d="M68 92V60c0-44 64-44 64 0v32" /><path fill="var(--b)" d="M34 80h132l10 124H24Z" /><path fill="var(--c)" d="M64 116h72v44H64z" /></g>}
+  {nama === 'topi' && <g><path fill="var(--a)" d="M34 134c0-56 30-82 68-82s66 26 66 82Z" /><path fill="var(--tinta)" d="M30 130h140c18 4 26 14 26 26-60-14-120-12-166 0Z" /><circle cx="102" cy="50" r="7" fill="var(--tinta)" /><path fill="var(--c)" d="M72 86h58v26H72z" /></g>}
+  {nama === 'lampu' && <g><path fill="var(--a)" d="M62 20h76l34 84H28Z" /><path fill="var(--c)" d="M28 104h144l-10 12H38Z" /><path fill="var(--tinta)" d="M95 116h10v72H95zM58 188h84a8 8 0 0 1 8 8v10H50v-10a8 8 0 0 1 8-8Z" /></g>}
+  {nama === 'vas' && <g><g fill="none" stroke="var(--tinta)" stroke-width="5" stroke-linecap="round"><path d="M100 92V24M96 70 70 38M104 66l28-36" /></g><g fill="var(--b)"><circle cx="100" cy="20" r="13" /><circle cx="66" cy="34" r="11" /><circle cx="136" cy="28" r="11" /></g><path fill="var(--a)" d="M78 84h44v18c34 14 44 40 34 72-5 18-14 30-24 32H68c-10-2-19-14-24-32-10-32 0-58 34-72Z" /><path fill="var(--c)" opacity=".85" d="M41 140h118v14H41z" /></g>}
+  {nama === 'lilin' && <g><path fill="none" stroke="var(--tinta)" stroke-width="5" d="M100 84V64" /><path fill="var(--b)" d="M100 22c16 20 16 40 0 44-16-4-16-24 0-44Z" /><rect x="46" y="84" width="108" height="122" rx="12" fill="var(--c)" /><path fill="var(--a)" d="M46 116h108v58H46z" /></g>}
+  {besar && <text x="100" y={nama === 'kopi' ? 100 : nama === 'serum' ? 145 : nama === 'kaos' ? 115 : 88} text-anchor="middle" fill="var(--tinta)" font-size="15" font-weight="800" letter-spacing="-.4" data-label data-lebar={nama === 'kaos' ? 60 : 80}>Brand kamu</text>}
+</svg>
+<style>.produk { width: 100%; height: auto; }</style>

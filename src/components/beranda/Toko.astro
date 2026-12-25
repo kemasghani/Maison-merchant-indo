@@ -1,0 +1,200 @@
+---
+/**
+ * Hero: ketik nama brand, pilih jenis produk, dan lihat papan nama serta tokonya berubah.
+ * Tanpa JavaScript, pilihan kategori tetap jalan (CSS :has) dan formulirnya tetap terkirim ke /kontak/ (GET).
+ */
+import Produk from '@/components/Produk.astro';
+import Panah from '@/components/Panah.astro';
+import { kategori } from '@/data/pilihan';
+
+const isi = {
+  makanan: { url: 'kopi-bubuk', utama: ['kopi', 'Kopi bubuk 200 g', 'Rp78.000'], opsi: ['Giling halus', 'Giling kasar'], lain: [['sambal', 'Sambal bawang', 'Rp35.000'], ['kue', 'Kue kering', 'Rp65.000']] },
+  skincare: { url: 'serum-wajah', utama: ['serum', 'Serum wajah', 'Rp129.000'], opsi: ['15 ml', '30 ml'], lain: [['krim', 'Pelembap', 'Rp98.000'], ['sabun', 'Sabun muka', 'Rp59.000']] },
+  fashion: { url: 'kaos-katun', utama: ['kaos', 'Kaos katun', 'Rp149.000'], opsi: ['S', 'M', 'L', 'XL'], lain: [['tas', 'Tote bag', 'Rp119.000'], ['topi', 'Topi', 'Rp89.000']] },
+  rumah: { url: 'lampu-meja', utama: ['lampu', 'Lampu meja', 'Rp389.000'], opsi: ['Terang', 'Hangat'], lain: [['vas', 'Vas bunga', 'Rp165.000'], ['lilin', 'Lilin aroma', 'Rp95.000']] },
+} as const;
+---
+<section class="hero" data-hero>
+  <div class="wadah hero__dalam">
+    <div class="hero__teks">
+      <h1 class="hero__judul">Ketik nama brandnya, kami bangun tokonya.</h1>
+      <p class="hero__antar">FireCommerce membuat website ecommerce untuk brand Indonesia, dari desain dan halaman produk sampai pembayaran dan ongkir.</p>
+      <form class="hero__form" action="/kontak/" method="get">
+        <div class="hero__isian">
+          <label for="hero-brand">Nama brand kamu</label>
+          <input id="hero-brand" name="brand" type="text" maxlength="28" autocomplete="organization" spellcheck="false" enterkeyhint="done" data-nama-input />
+        </div>
+        <fieldset>
+          <legend>Jualan apa?</legend>
+          <div class="hero__pilih">
+            {kategori.map((k, i) => (
+              <label><input type="radio" name="kategori" value={k.id} id={`k-${k.id}`} checked={i === 0} data-kategori /><span>{k.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <button class="tombol" type="submit">Buatkan toko ini <Panah /></button>
+      </form>
+    </div>
+
+    <div class="hero__toko">
+    <div class="toko" role="img" aria-label="Pratinjau toko online dengan nama brand yang kamu ketik" data-toko>
+      <div class="toko__bar"><i></i><i></i><i></i><span><b data-slug>brandkamu</b>.com</span></div>
+      <div class="toko__layar">
+        <div class="toko__papan"><span data-nama>Brand kamu</span></div>
+        <div class="toko__tenda"></div>
+        {kategori.map(({ id }) => {
+          const t = isi[id];
+          return (
+            <div class:list={['toko__isi', `toko__isi--${id}`]}>
+              <div class="toko__utama">
+                <div class="toko__foto"><Produk nama={t.utama[0]} besar /></div>
+                <div class="toko__info">
+                  <strong>{t.utama[1]}</strong>
+                  <b>{t.utama[2]}</b>
+                  <div class="toko__opsi">{t.opsi.map((o, i) => <span class:list={{ pilih: i === 1 }}>{o}</span>)}</div>
+                  <div class="toko__beli">Tambah ke keranjang</div>
+                  <small>QRIS, virtual account, e-wallet</small>
+                </div>
+              </div>
+              <div class="toko__lain">
+                {t.lain.map(([p, n, h]) => <div><div class="toko__foto"><Produk nama={p} /></div><p><strong>{n}</strong><span>{h}</span></p></div>)}
+              </div>
+            </div>
+          );
+        })}
+        <div class="toko__pintu" data-pintu><span data-nama>Brand kamu</span></div>
+      </div>
+    </div>
+    <p class="hero__catatan">Ini baru contoh. Desain aslinya dibuat dari karakter brand kamu.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { sebutBrand } from '@/scripts/brand';
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const input = hero.querySelector<HTMLInputElement>('[data-nama-input]')!;
+  const pintu = hero.querySelector<HTMLElement>('[data-pintu]')!;
+  const label = hero.querySelectorAll<SVGTextElement>('[data-label]');
+  const nama = hero.querySelectorAll<HTMLElement>('[data-nama]');
+  const slug = hero.querySelector<HTMLElement>('[data-slug]')!;
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function tulis() {
+    const v = input.value.trim().replace(/\s+/g, ' ') || 'Brand kamu';
+    for (const el of nama) {
+      el.textContent = v;
+      el.style.setProperty('--muat', '1');
+    }
+    // nama yang lebar dikecilkan sampai pas di papan; ukurannya relatif, jadi tetap pas saat layar berubah
+    const papan = nama[0]!;
+    const muat = Math.min(1, (papan.parentElement!.clientWidth * 0.9) / papan.offsetWidth);
+    for (const el of nama) el.style.setProperty('--muat', String(muat));
+    for (const el of label) {
+      el.textContent = v;
+      // nama panjang dikecilkan supaya muat di label produk
+      el.style.fontSize = `${Math.min(15, (Number(el.dataset.lebar) / v.length) * 1.75)}px`;
+    }
+    slug.textContent = v.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'brandkamu';
+    sebutBrand(input.value);
+  }
+  /** Rolling door turun sebentar lalu naik lagi, dengan toko yang baru di baliknya. */
+  function bukaPintu() {
+    if (tenang.matches) return;
+    pintu.getAnimations().forEach((a) => a.cancel());
+    pintu.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(0)', offset: 0.25 }, { transform: 'translateY(-101%)' }], { duration: 950, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' });
+  }
+  input.addEventListener('input', tulis);
+  hero.addEventListener('change', (e) => { if ((e.target as Element).matches('[data-kategori]')) bukaPintu(); });
+  // browser bisa mengembalikan isian lama saat tombol kembali dipakai
+  addEventListener('pageshow', tulis);
+</script>
+
+<style is:global>
+  /* kepala situs ikut warna bidang toko */
+  body:has(#k-makanan) .kepala { background: var(--makanan); }
+  body:has(#k-skincare:checked) .kepala { background: var(--skincare); }
+  body:has(#k-fashion:checked) .kepala { background: var(--fashion); }
+  body:has(#k-rumah:checked) .kepala { background: var(--rumah); }
+</style>
+<style>
+  .hero { --bidang: var(--makanan); --sign: #7a1b05; --a: #ff6a3d; --b: #c22f12; --c: #fff1df; background: var(--bidang); transition: background-color 0.45s; padding-block: clamp(1.5rem, 1rem + 2vw, 3.5rem) 1.5rem; }
+  .hero:has(#k-skincare:checked) { --bidang: var(--skincare); --sign: #7c1040; --a: #f48fb1; --b: #ffd1a6; --c: #fff4f7; }
+  .hero:has(#k-fashion:checked) { --bidang: var(--fashion); --sign: #14423a; --a: #2f8f7c; --b: #ffb000; --c: #fff6d6; }
+  .hero:has(#k-rumah:checked) { --bidang: var(--rumah); --sign: #1b2f7d; --a: #4c74e6; --b: #ffb84d; --c: #eef3ff; }
+  .hero__dalam { display: grid; gap: 2.5rem; align-items: center; }
+  .hero h1 { font-size: var(--t-raksasa); letter-spacing: -0.045em; line-height: 0.99; }
+  .hero__antar { font-size: var(--t-besar); line-height: 1.5; max-width: 34rem; margin-top: 1.5rem; font-weight: 500; }
+  .hero__form { display: grid; gap: 1.25rem; justify-items: start; margin-top: 1.75rem; max-width: 34rem; }
+  .hero__isian { width: 100%; }
+  .hero label[for], .hero legend { display: block; font-weight: 700; margin-bottom: 0.5rem; padding: 0; }
+  .hero__isian input { width: 100%; min-height: 4rem; padding: 0.5rem 1.15rem; border: 2px solid var(--tinta); border-radius: var(--r); background: var(--putih); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; }
+  .hero fieldset { border: 0; padding: 0; min-width: 0; }
+  .hero__pilih { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .hero__pilih label { position: relative; cursor: pointer; }
+  .hero__pilih input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+  .hero__pilih span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid var(--tinta); border-radius: var(--r); font-weight: 600; font-size: 1rem; transition: background-color 0.2s, color 0.2s; }
+  .hero__pilih input:checked + span { background: var(--tinta); color: var(--putih); }
+  .hero__pilih input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .hero__toko { display: grid; justify-items: center; min-width: 0; }
+  .hero__catatan { font-size: 0.9rem; margin-top: 0.85rem; width: 100%; max-width: 40rem; }
+
+  .toko { container-type: inline-size; border: 2px solid var(--tinta); border-radius: var(--r-besar); overflow: hidden; background: var(--putih); width: 100%; max-width: 40rem; justify-self: center; user-select: none; }
+  .toko__bar { display: flex; align-items: center; gap: 0.4rem; height: 2.75rem; padding-inline: 1rem; border-bottom: 2px solid var(--tinta); font-size: 0.875rem; }
+  .toko__bar i { width: 0.65rem; height: 0.65rem; border-radius: 50%; border: 2px solid var(--tinta); }
+  .toko__bar span { margin-inline: 0.75rem 0; flex: 1; min-width: 0; padding: 0.1rem 0.8rem; border-radius: 99px; background: var(--kertas); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toko__bar b { font-weight: 600; }
+  .toko__layar { position: relative; overflow: hidden; }
+  .toko__papan { background: var(--sign); color: var(--putih); display: grid; place-items: center; height: 24cqi; padding-inline: 4cqi; transition: background-color 0.45s; }
+  .toko__papan span, .toko__pintu span { font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; font-size: calc(13cqi * var(--muat, 1)); }
+  .toko__tenda { height: 6.5cqi; background: repeating-linear-gradient(90deg, var(--a) 0 6.25cqi, var(--putih) 6.25cqi 12.5cqi); border-block: 2px solid var(--tinta); }
+  .toko__isi { display: none; padding: 4cqi; gap: 3cqi; }
+  .hero:has(#k-makanan:checked) .toko__isi--makanan, .hero:has(#k-skincare:checked) .toko__isi--skincare, .hero:has(#k-fashion:checked) .toko__isi--fashion, .hero:has(#k-rumah:checked) .toko__isi--rumah { display: grid; }
+  .toko__utama { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqi; align-items: center; }
+  .toko__foto { background: color-mix(in srgb, var(--bidang) 32%, var(--putih)); border-radius: var(--r); padding: 3.5cqi 7cqi; }
+  .toko__info { display: grid; gap: 2cqi; font-size: max(0.8rem, 3cqi); line-height: 1.25; }
+  .toko__info > strong { font-size: 1.45em; font-weight: 800; letter-spacing: -0.035em; }
+  .toko__info > b { font-size: 1.2em; }
+  .toko__opsi { display: flex; flex-wrap: wrap; gap: 0.35em; }
+  .toko__opsi span { border: 1.5px solid var(--garis-kuat); border-radius: 0.5em; padding: 0.3em 0.65em; font-size: 0.9em; }
+  .toko__opsi .pilih { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); font-weight: 700; }
+  .toko__beli { background: var(--sign); color: var(--putih); border-radius: 0.6em; padding: 0.75em 0.5em; text-align: center; font-weight: 700; transition: background-color 0.45s; }
+  .toko__info small { font-size: 0.82em; color: var(--tinta-2); }
+  .toko__lain { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqi; }
+  .toko__lain > div { display: grid; grid-template-columns: 38% 1fr; gap: 3cqi; align-items: center; font-size: max(0.75rem, 2.5cqi); line-height: 1.3; }
+  .toko__lain .toko__foto { padding: 2cqi 3cqi; }
+  .toko__lain p strong, .toko__lain p span { display: block; }
+  .toko__pintu {
+    position: absolute; inset: 0; display: grid; place-items: center; transform: translateY(-101%); color: var(--putih);
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.16) 0 2px, transparent 2px 1.1rem, rgb(0 0 0 / 0.35) 1.1rem 1.25rem), var(--sign);
+    border-bottom: 0.6rem solid var(--tinta);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .toko__pintu { animation: buka 1.1s 0.35s cubic-bezier(0.65, 0, 0.2, 1) backwards; }
+    @keyframes buka { from { transform: translateY(0); } }
+  }
+  /* ponsel: tokonya di antara judul dan isian, supaya papan nama terlihat berubah saat orang mengetik */
+  @media (max-width: 61.99em) {
+    .hero__dalam { gap: 1.25rem; }
+    .hero__teks { display: contents; }
+    .hero__judul { order: 1; }
+    .hero__antar { order: 2; margin-top: 0; }
+    .hero__toko { order: 3; }
+    .hero__form { order: 4; margin-top: 0; justify-self: start; width: 100%; }
+    .hero__catatan { display: none; }
+    .toko__lain, .toko__opsi, .toko__info small { display: none; }
+    .toko__isi { padding: 3cqi 4cqi; }
+    .toko__utama { grid-template-columns: 0.55fr 1fr; }
+    .toko__papan { height: 21cqi; }
+    .toko__utama .toko__foto { padding: 2cqi 5cqi; }
+  }
+  @media (max-width: 39.99em) {
+    .hero__antar { font-size: 1.0625rem; }
+    .hero__pilih span { padding-inline: 0.8rem; font-size: 0.95rem; }
+    .hero__form .tombol { width: 100%; }
+  }
+  @media (min-width: 62em) {
+    .hero__dalam { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4.5rem); }
+    .hero h1 { font-size: clamp(3.4rem, 5.7vw, 6rem); }
+  }
+</style>

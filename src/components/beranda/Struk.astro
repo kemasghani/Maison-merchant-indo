@@ -1,0 +1,21 @@
+---
+/** Isi pekerjaan sebagai struk belanja, tanpa angka harga: harganya ditulis di penawaran. */
+import { isiToko } from '@/data/layanan';
+---
+<div class="struk">
+  <p class="struk__nama"><b data-sebut="Brand kamu">Brand kamu</b><br />1 toko online</p>
+  <dl>{isiToko.map(([n, k]) => <div><dt>{n}</dt><dd>{k}</dd></div>)}</dl>
+  <div class="struk__total"><b>Harga</b><b>ditulis di penawaran</b></div>
+  <p class="struk__nama">Langganan platform, domain, dan gateway dibayar langsung ke penyedianya.</p>
+</div>
+<style>
+  .struk { font-family: var(--huruf-struk); font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem); line-height: 1.5; background: var(--putih); padding: 2.5rem clamp(1.25rem, 5vw, 2.25rem) 3rem; width: min(100%, 29rem); justify-self: center;
+    --g: 0.6rem; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--g) * 2) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--g) * 2) 51% repeat-x; }
+  .struk__nama { text-align: center; overflow-wrap: anywhere; }
+  .struk__nama b { font-size: 1.35em; }
+  dl { margin-block: 1.5rem; padding-block: 1.25rem; border-block: 2px dashed var(--tinta); display: grid; gap: 0.7rem; }
+  dl div, .struk__total { display: flex; justify-content: space-between; gap: 1rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0; text-align: right; color: var(--tinta-2); }
+  .struk__total { font-size: 1.1em; margin-bottom: 1.5rem; }
+</style>

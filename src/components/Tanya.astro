@@ -1,0 +1,28 @@
+---
+interface Props { judul: string; isi: { t: string; j: string }[]; id?: string }
+const { judul, isi, id = 'tanya' } = Astro.props;
+---
+<section class="bagian wadah tanya" aria-labelledby={id}>
+  <h2 class="t-2" id={id}>{judul}</h2>
+  <div>
+    {isi.map((x) => (
+      <details>
+        <summary>{x.t}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /><path class="tegak" d="M12 5v14" /></svg></summary>
+        <p>{x.j}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .tanya { display: grid; gap: 2rem; align-items: start; }
+  details { border-top: 2px solid var(--tinta); }
+  details:last-child { border-bottom: 2px solid var(--tinta); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1.25rem; font-weight: 700; font-size: var(--t-besar); line-height: 1.35; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { flex: none; }
+  .tegak { transition: transform 0.25s var(--keluar); transform-origin: center; }
+  details[open] .tegak { transform: scaleY(0); }
+  summary:hover { color: var(--api-teks); }
+  details p { padding: 0 2.5rem 1.6rem 0; color: var(--tinta-2); max-width: 44rem; }
+  @media (min-width: 62em) { .tanya { grid-template-columns: 1fr 1.7fr; gap: 4rem; } h2 { position: sticky; top: calc(var(--tinggi-kepala) + 2rem); } }
+</style>

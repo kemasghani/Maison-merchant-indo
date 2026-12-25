@@ -1,0 +1,210 @@
+---
+import { bidang } from '@/data/warna';
+/**
+ * Formulir brief dengan struk yang terisi sambil diketik. Pilihan dari hero dan halaman layanan dibawa lewat URL.
+ * Tanpa JavaScript formulir tetap terkirim (POST biasa, lalu dialihkan ke /kontak/terkirim/).
+ */
+import Dasar from '@/layouts/Dasar.astro';
+import { kategori, kebutuhan } from '@/data/pilihan';
+import { LIMITS } from '@/lib/brief';
+import { situs, waLink } from '@/data/situs';
+const wa = waLink('Halo FireCommerce, saya mau cerita soal brand saya.');
+---
+<Dasar judul="Ceritakan Brand Kamu | FireCommerce" deskripsi="Isi brief singkat untuk website ecommerce brand kamu. Kami balas lewat email atau WhatsApp dengan saran mulai dari mana." bidang={bidang.fashion}>
+  <div class="kontak"><div class="wadah kontak__dalam">
+    <div class="kontak__kiri">
+      <h1 class="t-1">Ceritakan brand kamu</h1>
+      <p class="antar">Yang wajib cuma tiga. Sisanya boleh diisi kalau sudah ada bayangan, dan boleh juga dikosongkan.</p>
+      <form method="post" action="/api/kontak" data-brief data-email={situs.email}>
+        <div class="kolom"><label for="brand">Nama brand</label>
+          <input id="brand" name="brand" required maxlength={LIMITS.brand} autocomplete="organization" data-error="e-brand" />
+          <p class="salah" id="e-brand">Tulis nama brandnya. Kalau belum ada, tulis nama sementara.</p></div>
+        <fieldset><legend>Jualan apa?</legend>
+          <div class="pilih">{[...kategori, { id: 'lainnya', label: 'Lainnya' }].map((k) => <label><input type="radio" name="kategori" value={k.label} data-id={k.id} /><span>{k.label}</span></label>)}</div></fieldset>
+        <fieldset><legend>Yang dibutuhkan</legend>
+          <div class="pilih">{kebutuhan.map((k) => <label><input type="checkbox" name="kebutuhan" value={k} /><span>{k}</span></label>)}</div></fieldset>
+        <div class="kolom"><label for="tautan">Tautan toko yang sekarang <small>boleh kosong</small></label>
+          <input id="tautan" name="tautan" maxlength={LIMITS.tautan} inputmode="url" autocapitalize="off" spellcheck="false" aria-describedby="b-tautan" />
+          <p class="bantu" id="b-tautan">Website, Instagram, atau toko marketplace.</p></div>
+        <div class="kolom"><label for="cerita">Ceritanya <small>boleh kosong</small></label>
+          <textarea id="cerita" name="cerita" rows="5" maxlength={LIMITS.cerita} aria-describedby="b-cerita"></textarea>
+          <p class="bantu" id="b-cerita">Misalnya jumlah produk, apa yang terasa menghambat, dan kapan tokonya ingin dibuka.</p></div>
+        <div class="kolom"><label for="nama">Nama kamu</label>
+          <input id="nama" name="nama" required maxlength={LIMITS.nama} autocomplete="name" data-error="e-nama" />
+          <p class="salah" id="e-nama">Tulis nama kamu supaya kami tahu harus menyapa siapa.</p></div>
+        <div class="kolom"><label for="kontak">Email atau nomor WhatsApp</label>
+          <input id="kontak" name="kontak" required maxlength={LIMITS.kontak} autocapitalize="off" spellcheck="false" aria-describedby="b-kontak" data-error="e-kontak" />
+          <p class="bantu" id="b-kontak">Kami balas ke sini. Pilih yang paling sering kamu buka.</p>
+          <p class="salah" id="e-kontak">Tulis email seperti nama@brand.com, atau nomor WhatsApp seperti 0812 3456 7890.</p></div>
+        <div class="jebakan" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <input type="hidden" name="lama" value="" />
+        <button class="tombol kirim" type="submit"><span data-kirim-teks>Kirim cerita ini</span></button>
+        <p class="gagal" role="alert" data-gagal></p>
+        <p class="catatan">Isian ini hanya kami pakai untuk membalas kamu. Selengkapnya ada di <a class="tautan" href="/kebijakan-privasi/">kebijakan privasi</a>.</p>
+      </form>
+      <div class="terkirim" data-terkirim tabindex="-1" hidden>
+        <h2 class="t-2">Sudah kami terima</h2>
+        <p class="antar" data-terkirim-teks></p>
+        <a class="tombol tombol--garis" href="/karya/">Lihat karya kami sambil menunggu</a>
+      </div>
+    </div>
+    <aside class="kontak__kanan" aria-label="Ringkasan dan kontak lain">
+      <div class="nota" aria-hidden="true" data-nota>
+        <p class="nota__atas"><b data-s="brand">Brand kamu</b><br /><span data-s="kategori">belum pilih kategori</span></p>
+        <ul role="list" data-s="kebutuhan"><li><span>Kebutuhan</span><span>belum dipilih</span></li></ul>
+        <p class="nota__baris"><span>Balas ke</span><span data-s="kontak">belum diisi</span></p>
+        <p class="nota__cap" data-cap>Diterima</p>
+      </div>
+      <div class="lain"><p>Lebih suka langsung menulis?</p><a class="tautan" href={`mailto:${situs.email}`}>{situs.email}</a>{wa && <a class="tautan" href={wa}>Chat lewat WhatsApp</a>}</div>
+    </aside>
+  </div></div>
+</Dasar>
+
+<script>
+  import { bacaKontak } from '@/lib/brief';
+  const form = document.querySelector<HTMLFormElement>('[data-brief]')!;
+  const nota = document.querySelector<HTMLElement>('[data-nota]')!;
+  const s = (k: string) => nota.querySelector<HTMLElement>(`[data-s=${k}]`)!;
+  const isian = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+  // pilihan yang dibawa dari hero atau halaman layanan
+  const q = new URLSearchParams(location.search);
+  if (q.get('brand') && !isian('brand').value) isian('brand').value = q.get('brand')!.slice(0, isian('brand').maxLength);
+  const kat = q.get('kategori');
+  if (kat) form.querySelectorAll<HTMLInputElement>('[name=kategori]').forEach((el) => (el.checked = el.dataset.id === kat));
+  const butuh = q.get('kebutuhan');
+  if (butuh) form.querySelectorAll<HTMLInputElement>('[name=kebutuhan]').forEach((el) => { if (el.value === butuh) el.checked = true; });
+
+  function baris(nama: string, nilai: string) {
+    const li = document.createElement('li');
+    for (const t of [nama, nilai]) li.append(Object.assign(document.createElement('span'), { textContent: t }));
+    return li;
+  }
+  function tulisNota() {
+    const d = new FormData(form);
+    const teks = (k: string) => String(d.get(k) ?? '').trim();
+    s('brand').textContent = teks('brand') || 'Brand kamu';
+    s('kategori').textContent = teks('kategori') || 'belum pilih kategori';
+    const pilih = d.getAll('kebutuhan').map(String);
+    s('kebutuhan').replaceChildren(...(pilih.length ? pilih.map((p) => baris(p, 'ya')) : [baris('Kebutuhan', 'belum dipilih')]));
+    s('kontak').textContent = teks('kontak') || 'belum diisi';
+  }
+
+  // validasi: aturan yang sama dengan Worker, pesannya muncul setelah kolom ditinggalkan
+  const wajib = [...form.querySelectorAll<HTMLInputElement>('[data-error]')];
+  const periksa = (el: HTMLInputElement) => {
+    const beres = el.name === 'kontak' ? !!bacaKontak(el.value) : el.value.trim() !== '';
+    el.setCustomValidity(beres ? '' : 'salah');
+    return beres;
+  };
+  const tandai = (el: HTMLInputElement, salah: boolean) => {
+    const id = el.dataset.error!;
+    el.setAttribute('aria-invalid', String(salah));
+    const lain = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
+    if (salah) lain.push(id);
+    if (lain.length) el.setAttribute('aria-describedby', lain.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+  form.noValidate = true;
+  for (const el of wajib) {
+    tandai(el, false);
+    el.addEventListener('blur', () => { if (el.value) tandai(el, !periksa(el)); });
+    el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true' && periksa(el)) tandai(el, false); });
+  }
+  form.addEventListener('input', tulisNota);
+  addEventListener('pageshow', tulisNota);
+
+  const gagal = form.querySelector<HTMLElement>('[data-gagal]')!;
+  const tombol = form.querySelector<HTMLButtonElement>('.kirim')!;
+  const teksTombol = form.querySelector<HTMLElement>('[data-kirim-teks]')!;
+  let sibuk = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sibuk) return;
+    const salah = wajib.filter((el) => !periksa(el));
+    wajib.forEach((el) => tandai(el, salah.includes(el)));
+    if (salah.length) return salah[0]!.focus();
+    sibuk = true;
+    tombol.setAttribute('aria-disabled', 'true');
+    teksTombol.textContent = 'Mengirim…';
+    gagal.textContent = '';
+    isian('lama').value = String(Math.round(performance.now()));
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(String(r.status));
+      if (!(await r.json()).ok) throw new Error('jawaban');
+      const kontak = isian('kontak').value.trim();
+      const selesai = document.querySelector<HTMLElement>('[data-terkirim]')!;
+      document.querySelector('[data-terkirim-teks]')!.textContent = `Terima kasih, ${isian('nama').value.trim()}. Cerita tentang ${isian('brand').value.trim()} kami baca dulu, lalu kami balas ke ${kontak}.`;
+      document.querySelector('.kontak h1')!.toggleAttribute('hidden', true);
+      document.querySelector('.kontak__kiri > .antar')!.toggleAttribute('hidden', true);
+      form.hidden = true;
+      selesai.hidden = false;
+      nota.dataset.cap = 'ya';
+      selesai.focus();
+      scrollTo({ top: 0 });
+    } catch (err) {
+      const d = new FormData(form);
+      const isi = ['brand', 'kategori', 'tautan', 'nama', 'kontak', 'cerita'].map((k) => `${k}: ${d.get(k) ?? ''}`).concat(`kebutuhan: ${d.getAll('kebutuhan').join(', ')}`).join('\n');
+      const a = Object.assign(document.createElement('a'), { textContent: 'kirim lewat email', href: `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Brief: ${d.get('brand')}`)}&body=${encodeURIComponent(isi)}` });
+      gagal.append((err as Error).message === '429' ? 'Terlalu banyak kiriman dalam semenit. Tunggu sebentar lalu coba lagi, atau ' : 'Belum terkirim, tapi isian kamu masih ada di sini. Coba sekali lagi, atau ', a, '.');
+    } finally {
+      sibuk = false;
+      tombol.removeAttribute('aria-disabled');
+      teksTombol.textContent = 'Kirim cerita ini';
+    }
+  });
+</script>
+
+<style>
+  .kontak { background: var(--fashion); padding-block: clamp(1.5rem, 4vw, 4rem) var(--jarak); }
+  .kontak__dalam { display: grid; gap: 3rem; }
+  .kontak__kiri > .antar { color: var(--tinta); font-weight: 500; margin-top: 1.25rem; }
+  form { display: grid; gap: 1.75rem; margin-top: 2.25rem; max-width: 44rem; background: var(--putih); border-radius: var(--r-besar); padding: clamp(1.25rem, 0.75rem + 2.5vw, 2.75rem); }
+  form[hidden], .terkirim[hidden] { display: none; }
+  .kolom > label, legend { display: block; font-weight: 700; margin-bottom: 0.5rem; padding: 0; }
+  small { font-size: 0.875rem; font-weight: 500; color: var(--tinta-2); margin-left: 0.35rem; }
+  .kolom input, textarea { width: 100%; min-height: 3.5rem; padding: 0.75rem 1rem; border: 2px solid var(--garis-kuat); border-radius: var(--r); background: var(--putih); font-size: 1.0625rem; }
+  textarea { display: block; resize: vertical; line-height: 1.5; }
+  .kolom input:hover, textarea:hover { border-color: var(--tinta); }
+  .kolom input[aria-invalid='true'] { border-color: var(--galat); }
+  .bantu, .salah { font-size: 0.9375rem; line-height: 1.45; margin-top: 0.5rem; }
+  .bantu { color: var(--tinta-2); }
+  .salah { display: none; color: var(--galat); font-weight: 600; }
+  .kolom:has([aria-invalid='true']) .salah { display: block; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  .pilih { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pilih label { position: relative; }
+  .pilih input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pilih span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border: 2px solid var(--garis-kuat); border-radius: var(--r); font-weight: 600; transition: background-color 0.2s, color 0.2s; }
+  .pilih input:hover + span { border-color: var(--tinta); }
+  .pilih input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--putih); }
+  .pilih input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .jebakan { position: absolute; left: -9999px; }
+  .kirim { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
+  .kirim[aria-disabled] { opacity: 0.6; cursor: progress; }
+  .gagal { color: var(--galat); font-weight: 600; }
+  .gagal:empty { display: none; }
+  .gagal :global(a) { text-decoration: underline; }
+  .terkirim { display: grid; gap: 1.5rem; justify-items: start; padding-block: 2rem; }
+  .terkirim:focus { outline: none; }
+  .terkirim .antar { color: var(--tinta); }
+
+  .kontak__kanan { display: grid; gap: 2rem; align-content: start; }
+  .nota { position: relative; display: none; font-family: var(--huruf-struk); font-size: 0.95rem; line-height: 1.5; background: var(--putih); padding: 2.25rem 1.75rem 2.5rem; --g: 0.55rem; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--g) * 2) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(var(--g) * 2) 51% repeat-x; }
+  .nota__atas { text-align: center; overflow-wrap: anywhere; }
+  .nota__atas b { font-size: 1.4rem; line-height: 1.2; }
+  .nota ul { display: grid; gap: 0.4rem; margin-block: 1.25rem; padding-block: 1rem; border-block: 2px dashed var(--tinta); min-height: 6rem; align-content: start; }
+  .nota :global(li), .nota__baris { display: flex; justify-content: space-between; gap: 1rem; }
+  .nota__baris span:last-child { overflow-wrap: anywhere; text-align: right; }
+  .nota__cap { position: absolute; left: 50%; top: 50%; padding: 0.3rem 1rem; border: 4px solid var(--api-teks); border-radius: 0.5rem; color: var(--api-teks); background: var(--putih); font: 800 2rem/1.2 var(--huruf); letter-spacing: -0.03em; transform: translate(-50%, -50%) rotate(-9deg); opacity: 0; }
+  .nota[data-cap] .nota__cap { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { .nota[data-cap] .nota__cap { animation: cap 0.35s var(--keluar); } @keyframes cap { from { opacity: 0; transform: translate(-50%, -50%) rotate(-9deg) scale(1.8); } } }
+  .lain { display: grid; gap: 0.5rem; justify-items: start; }
+  .lain .tautan { text-decoration-color: currentColor; overflow-wrap: anywhere; }
+  @media (min-width: 62em) {
+    .kontak__dalam { grid-template-columns: minmax(0, 44rem) minmax(18rem, 25rem); justify-content: space-between; gap: 4rem; }
+    .kontak__kanan { position: sticky; top: calc(var(--tinggi-kepala) + 2rem); align-self: start; }
+    .nota { display: block; }
+  }
+</style>

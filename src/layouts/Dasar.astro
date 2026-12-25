@@ -1,0 +1,56 @@
+---
+import '@/styles/global.css';
+import { Font } from 'astro:assets';
+import Kepala from '@/components/Kepala.astro';
+import Kaki from '@/components/Kaki.astro';
+import { absUrl, situs } from '@/data/situs';
+
+interface Props {
+  judul: string;
+  deskripsi: string;
+  noindex?: boolean;
+  tipe?: 'website' | 'article';
+  /** Data terstruktur tambahan untuk halaman ini. */
+  jsonLd?: Record<string, unknown>[];
+  /** Warna bidang di atas halaman; kepala situs ikut warna ini. */
+  bidang?: string;
+}
+const { judul, deskripsi, noindex = false, tipe = 'website', jsonLd = [], bidang } = Astro.props;
+const canonical = absUrl(Astro.url.pathname);
+const og = absUrl('/og.png');
+const organisasi = { '@type': 'Organization', '@id': `${absUrl('/')}#organisasi`, name: situs.nama, url: absUrl('/'), email: situs.email, description: situs.ringkas, areaServed: { '@type': 'Country', name: 'Indonesia' } };
+const graf = JSON.stringify({ '@context': 'https://schema.org', '@graph': [organisasi, ...jsonLd] }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul}</title>
+    <meta name="description" content={deskripsi} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={bidang ?? '#f5f6f3' /* --kertas */} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content={tipe} />
+    <meta property="og:site_name" content={situs.nama} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={deskripsi} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ketik nama brandnya, kami bangun tokonya. FireCommerce." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-jakarta" preload />
+    <script type="application/ld+json" is:inline set:html={graf} />
+  </head>
+  <body style={bidang && `--latar-kepala:${bidang}`}>
+    <Kepala />
+    <main id="isi" tabindex="-1"><slot /></main>
+    <Kaki />
+  </body>
+</html>
+<style is:global>
+  main:focus { outline: none; }
+</style>

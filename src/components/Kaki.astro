@@ -1,0 +1,54 @@
+---
+/** Kaki halaman digambar sebagai rolling door yang sudah turun, dengan nama toko dicat di atasnya. */
+import Api from './Api.astro';
+import { ajakan, nav, situs, waLink } from '@/data/situs';
+import { layanan } from '@/data/layanan';
+const wa = waLink();
+---
+<footer class="kaki">
+  <div class="wadah">
+    <div class="kaki__atas">
+      <div class="kaki__intro">
+        <p>{situs.ringkas}</p>
+        <a class="tautan" href={`mailto:${situs.email}`}>{situs.email}</a>
+        {wa && <a class="tautan" href={wa}>Chat lewat WhatsApp</a>}
+      </div>
+      <nav aria-label="Layanan">
+        <h2>Layanan</h2>
+        <ul role="list">{layanan.map((l) => <li><a href={`/layanan/${l.slug}/`}>{l.nama}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Situs">
+        <h2>Situs ini</h2>
+        <ul role="list">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href={ajakan.href}>Kontak</a></li>
+          <li><a href="/kebijakan-privasi/">Kebijakan privasi</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="kaki__cat" aria-hidden="true"><Api size={96} /><span>FireCommerce</span></p>
+    <p class="kaki__hak">© {new Date().getFullYear()} {situs.nama}</p>
+  </div>
+</footer>
+
+<style>
+  .kaki {
+    color: var(--malam-teks);
+    background-color: var(--malam);
+    background-image: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 1.35rem, rgb(0 0 0 / 0.55) 1.35rem 1.5rem);
+    border-top: 0.75rem solid #000;
+    padding-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+    overflow: clip;
+  }
+  .kaki__atas { display: grid; gap: 2.5rem; }
+  .kaki__intro { display: grid; gap: 0.9rem; justify-items: start; align-content: start; max-width: 26rem; color: var(--putih); }
+  .kaki h2 { font-size: 1rem; letter-spacing: -0.01em; color: var(--putih); margin-bottom: 0.5rem; }
+  .kaki li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .kaki li a:hover { color: var(--putih); text-decoration: underline; text-underline-offset: 0.3em; }
+  .kaki :focus-visible { outline-color: var(--putih); }
+  .kaki__cat { display: flex; align-items: flex-end; gap: 0.12em; margin-top: clamp(2.5rem, 6vw, 5rem); font-weight: 800; font-size: min(calc((100vw - 2 * var(--tepi)) / 7.8), 10.75rem); line-height: 1; letter-spacing: -0.06em; white-space: nowrap; color: var(--api); }
+  .kaki__cat :global(svg) { flex: none; width: 0.72em; height: auto; margin-bottom: 0.14em; }
+  .kaki__hak { padding-block: 1.25rem 1.75rem; font-size: 0.9rem; }
+  @media (min-width: 40em) { .kaki__atas { grid-template-columns: 1fr 1fr; } .kaki__intro { grid-column: 1 / -1; } }
+  @media (min-width: 62em) { .kaki__atas { grid-template-columns: 2fr 1fr 1fr; } .kaki__intro { grid-column: auto; } }
+</style>

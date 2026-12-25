@@ -1,0 +1,25 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import Penutup from '@/components/Penutup.astro';
+import { catatanKarya, situs } from '@/data/situs';
+---
+<Dasar judul="Tentang FireCommerce, Studio Website Ecommerce" deskripsi="Siapa FireCommerce, apa yang kami kerjakan untuk brand Indonesia, dan apa yang sengaja tidak kami klaim di situs ini." bidang={bidang.makanan}>
+  <KepalaHalaman warna="var(--makanan)" judul="Kami mengurus tokonya, kamu mengurus produknya" antar="FireCommerce adalah studio ecommerce. Pekerjaan kami dimulai dari membongkar halaman produk: kenapa orang ragu, apa yang tidak mereka temukan, dan bagaimana menjawabnya tanpa membuat halaman jadi ramai." />
+  <div class="wadah bagian isi">
+    <section><h2 class="t-2">Kenapa sekarang untuk brand Indonesia</h2>
+      <div><p>Produk lokal sudah banyak yang bagus, dari kemasan sampai kualitasnya. Tapi begitu dibuka di internet, sering kali tempat jualannya cuma kolom chat atau halaman marketplace yang bentuknya sama untuk semua orang.</p><p>Kami ingin brand seperti itu punya toko yang sebanding dengan produknya, dengan bahasa Indonesia yang wajar dan cara bayar yang memang dipakai orang di sini.</p></div></section>
+    <section><h2 class="t-2">Yang tidak kamu temukan di sini</h2>
+      <div><p>Belum ada logo klien atau testimoni di situs ini, karena layanan untuk Indonesia baru kami buka. Kalau nanti ada, isinya dari brand yang benar-benar bekerja sama dengan kami.</p><p>{catatanKarya}</p><p>Kami juga tidak menjanjikan kenaikan penjualan. Yang bisa kami tunjukkan adalah pekerjaannya, alasannya, dan hasil uji kecepatannya.</p></div></section>
+    <section><h2 class="t-2">Mau ngobrol dulu?</h2>
+      <div><p>Tulis ke <a class="tautan" href={`mailto:${situs.email}`}>{situs.email}</a> atau <a class="tautan" href="/kontak/">isi formulir singkat</a>. Pertanyaan yang belum jadi proyek juga boleh.</p></div></section>
+  </div>
+  <Penutup />
+</Dasar>
+<style>
+  .isi { display: grid; gap: clamp(3rem, 6vw, 6rem); }
+  section { display: grid; gap: 1.5rem; border-top: 2px solid var(--tinta); padding-top: 2rem; }
+  section > div { display: grid; gap: 1.1rem; font-size: var(--t-besar); color: var(--tinta-2); max-width: 42rem; }
+  @media (min-width: 62em) { section { grid-template-columns: 1fr 1.25fr; gap: 4rem; } }
+</style>

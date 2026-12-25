@@ -1,0 +1,31 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import Penutup from '@/components/Penutup.astro';
+import { layanan } from '@/data/layanan';
+---
+<Dasar judul="Layanan Website Ecommerce untuk Brand | FireCommerce" deskripsi="Website ecommerce baru, desain ulang toko, pindah platform, atau satu halaman produk. Pilih yang paling dibutuhkan brand kamu sekarang." bidang={bidang.skincare}>
+  <KepalaHalaman warna="var(--skincare)" judul="Tidak semua brand butuh website baru" antar="Kadang yang perlu dibenahi cuma satu halaman. Cari keadaan yang paling mirip dengan toko kamu sekarang, lalu mulai dari situ." />
+  <div class="wadah bagian daftar">
+    {layanan.map((l) => (
+      <article style={`--w:${bidang[l.warna]}`}>
+        <div class="kiri"><h2>{l.nama}</h2><p>{l.singkat}</p><a class="tombol" href={`/layanan/${l.slug}/`}>Lihat isi pekerjaannya<span class="sembunyi">: {l.nama}</span></a></div>
+        <div class="kanan"><h3>Cocok kalau</h3><ul role="list">{l.cocok.map((c) => <li>{c}</li>)}</ul></div>
+      </article>
+    ))}
+  </div>
+  <section class="wadah ragu"><h2 class="t-2">Masih belum yakin yang mana?</h2><p class="antar">Ceritakan saja keadaannya. Di formulir ada pilihan “Belum yakin”, dan kami yang akan menyarankan mulai dari mana.</p></section>
+  <Penutup />
+</Dasar>
+<style>
+  .daftar { display: grid; gap: 1.25rem; }
+  article { display: grid; gap: 2rem; background: var(--w); border-radius: var(--r-besar); padding: clamp(1.5rem, 1rem + 3vw, 4rem); }
+  h2 { font-size: var(--t-2); letter-spacing: -0.05em; }
+  .kiri { display: grid; gap: 1.25rem; justify-items: start; align-content: space-between; }
+  .kiri p { font-weight: 500; max-width: 30rem; font-size: var(--t-besar); line-height: 1.5; }
+  .kanan h3 { font-size: 1.0625rem; margin-bottom: 0.75rem; }
+  .kanan li { border-top: 2px solid var(--tinta); padding-block: 0.9rem; font-weight: 500; }
+  .ragu { padding-bottom: var(--jarak); display: grid; gap: 1.25rem; }
+  @media (min-width: 62em) { article { grid-template-columns: 1.25fr 1fr; gap: 5rem; } }
+</style>

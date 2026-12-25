@@ -1,0 +1,62 @@
+---
+import Api from './Api.astro';
+import { ajakan, nav, situs } from '@/data/situs';
+const path = Astro.url.pathname;
+const aktif = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+<a class="lompat" href="#isi">Langsung ke isi</a>
+<header class="kepala">
+  <div class="wadah kepala__dalam">
+    <a class="kepala__logo" href="/" aria-label={`${situs.nama}, ke beranda`}><Api size={30} /><span>{situs.nama}</span></a>
+    <nav class="kepala__nav" aria-label="Utama">
+      <ul role="list">
+        {nav.map((n) => <li><a href={n.href} aria-current={aktif(n.href)}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="tombol kepala__cta" href={ajakan.href}>{ajakan.label}</a>
+    <button class="kepala__menu" type="button" popovertarget="menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+      <span>Menu</span>
+    </button>
+  </div>
+</header>
+<div id="menu" class="menu" popover aria-label="Menu" role="dialog">
+  <div class="menu__atas">
+    <span class="kepala__logo"><Api size={30} /><span>{situs.nama}</span></span>
+    <button class="kepala__menu" type="button" popovertarget="menu" popovertargetaction="hide" autofocus>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <span>Tutup</span>
+    </button>
+  </div>
+  <nav aria-label="Menu ponsel">
+    <ul role="list">
+      {nav.map((n) => <li><a href={n.href} aria-current={aktif(n.href)}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="tombol" href={ajakan.href}>{ajakan.label}</a>
+</div>
+
+<style>
+  .lompat { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: 0.75rem 1.25rem; background: var(--tinta); color: var(--putih); border-radius: var(--r); font-weight: 700; }
+  .lompat:focus { top: 0.75rem; }
+  .kepala { position: sticky; top: 0; z-index: 20; background: var(--latar-kepala, var(--kertas)); transition: background-color 0.45s; view-transition-name: kepala; }
+  .kepala__dalam { display: flex; align-items: center; gap: 1.5rem; height: var(--tinggi-kepala); }
+  .kepala__logo { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.04em; min-height: 2.75rem; }
+  .kepala__nav { display: none; margin-left: auto; }
+  .kepala__nav ul { display: flex; gap: clamp(0.25rem, 1vw, 1rem); }
+  .kepala__nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; font-weight: 600; font-size: 1rem; text-decoration: underline 2px transparent; text-underline-offset: 0.4em; transition: text-decoration-color 0.2s; }
+  .kepala__nav a:hover, .kepala__nav a[aria-current] { text-decoration-color: currentColor; }
+  .kepala__cta { display: none; min-height: 2.75rem; padding: 0.5rem 1.15rem; font-size: 1rem; }
+  .kepala__menu { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.25rem; margin-left: auto; font-weight: 700; }
+  .menu { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0 var(--tepi) 1.5rem; background: var(--fashion); color: var(--tinta); overflow-y: auto; }
+  .menu:popover-open { display: flex; flex-direction: column; }
+  .menu__atas { display: flex; align-items: center; height: var(--tinggi-kepala); flex: none; }
+  .menu nav { margin-block: auto; padding-block: 1rem; }
+  .menu li a { display: block; padding-block: 0.35rem; font-weight: 800; font-size: clamp(2.2rem, 11vw, 3.5rem); line-height: 1.15; letter-spacing: -0.045em; }
+  .menu li a[aria-current] { text-decoration: underline 4px; text-underline-offset: 0.12em; }
+  @media (min-width: 62em) {
+    .kepala__nav { display: block; }
+    .kepala__cta { display: inline-flex; }
+    .kepala__menu, .menu:not(:popover-open) { display: none; }
+  }
+</style>

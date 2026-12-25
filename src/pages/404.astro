@@ -1,0 +1,11 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+---
+<Dasar judul="Halaman Tidak Ditemukan | FireCommerce" deskripsi="Halaman yang kamu cari tidak ada." noindex bidang={bidang.skincare}>
+  <KepalaHalaman warna="var(--skincare)" judul="Tokonya ada, rak ini yang kosong" antar="Halaman yang kamu cari tidak ada atau alamatnya berubah. Coba mulai lagi dari salah satu di bawah ini.">
+    <div class="aksi"><a class="tombol" href="/">Ke beranda</a><a class="tombol tombol--garis" href="/karya/">Lihat karya</a></div>
+  </KepalaHalaman>
+</Dasar>
+<style>.aksi { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }</style>

@@ -1,0 +1,9 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+---
+<Dasar judul="Sudah Kami Terima | FireCommerce" deskripsi="Brief kamu sudah kami terima." noindex bidang={bidang.fashion}>
+  <KepalaHalaman warna="var(--fashion)" judul="Sudah kami terima" antar="Terima kasih. Cerita brand kamu kami baca dulu, lalu kami balas ke kontak yang kamu tulis."><a class="tombol lihat" href="/karya/">Lihat karya kami</a></KepalaHalaman>
+</Dasar>
+<style>.lihat { margin-top: 2rem; }</style>

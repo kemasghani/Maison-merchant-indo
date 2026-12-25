@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import Pasangan from '@/components/Pasangan.astro';
+import Penutup from '@/components/Penutup.astro';
+import { caraUkur, detik, karya, type Karya } from '@/data/karya';
+import { catatanKarya } from '@/data/situs';
+
+export const getStaticPaths = (() => karya.map((k, i) => ({ params: { slug: k.slug }, props: { k, lanjut: karya[(i + 1) % karya.length]! } }))) satisfies GetStaticPaths;
+interface Props { k: Karya; lanjut: Karya }
+const { k, lanjut } = Astro.props;
+const mb = (kb: number) => (kb >= 1000 ? `${(kb / 1000).toFixed(1).replace('.', ',')} MB` : `${kb} KB`);
+const ukur = [
+  ['Skor Lighthouse', String(k.ukur.sebelum.skor), String(k.ukur.sesudah.skor)],
+  ['Konten utama tampil', detik(k.ukur.sebelum.lcp), detik(k.ukur.sesudah.lcp)],
+  ['Data yang diunduh', mb(k.ukur.sebelum.kb), mb(k.ukur.sesudah.kb)],
+];
+---
+<Dasar judul={`Konsep Halaman Produk ${k.brand} | FireCommerce`} deskripsi={`Konsep desain ulang halaman produk ${k.brand} (${k.produk}): halaman asli, versi kami, dan alasan setiap perubahan. Bukan proyek klien.`} bidang={k.warna}>
+  <KepalaHalaman warna={k.warna} judul={k.judul} antar={k.ringkas} kembali={{ label: 'Semua karya', href: '/karya/' }}>
+    <dl class="data">
+      <div><dt>Brand</dt><dd>{k.brand}, {k.negara}</dd></div>
+      <div><dt>Produk</dt><dd>{k.produk}</dd></div>
+      <div><dt>Status</dt><dd>Konsep independen, bukan proyek klien</dd></div>
+    </dl>
+  </KepalaHalaman>
+  <section class="wadah lihat" aria-label="Perbandingan halaman"><Pasangan karya={k} /></section>
+  <section class="wadah bagian" aria-labelledby="ubah">
+    <h2 class="t-2" id="ubah">Apa yang berubah, dan dari mana asalnya</h2>
+    <ul class="ubah" role="list">
+      {k.perubahan.map((p) => <li><h3>{p.bagian}</h3><p><b>Sebelumnya</b>{p.sebelum}</p><p class="baru"><b>Versi kami</b>{p.sesudah}</p></li>)}
+    </ul>
+  </section>
+  <section class="ukur">
+    <div class="wadah bagian">
+      <h2 class="t-2">Hasil uji di ponsel</h2>
+      <div class="tabel">
+        <table>
+          <thead><tr><td></td><th scope="col">Halaman asli</th><th scope="col">Konsep kami</th></tr></thead>
+          <tbody>{ukur.map(([a, b, c]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="catatan">{caraUkur}</p>
+      <p class="catatan">{catatanKarya}</p>
+    </div>
+  </section>
+  <a class="lanjut" href={`/karya/${lanjut.slug}/`} style={`background:${lanjut.warna}`}><span class="wadah"><span>Karya berikutnya, {lanjut.brand}</span><b>{lanjut.judul}</b></span></a>
+  <Penutup kebutuhan="Halaman produk" warna="var(--kertas)" />
+</Dasar>
+<style>
+  .data { display: grid; gap: 1rem 3rem; margin-top: 2rem; }
+  .data dt { font-size: 0.95rem; }
+  .data dd { margin: 0; font-weight: 700; }
+  @media (min-width: 48em) { .data { grid-template-columns: repeat(3, auto); justify-content: start; } }
+  .lihat { padding-top: clamp(2rem, 5vw, 4.5rem); }
+  .ubah { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
+  .ubah li { display: grid; gap: 0.75rem 2.5rem; padding-block: 1.75rem; border-top: 2px solid var(--tinta); }
+  .ubah h3 { font-size: var(--t-3); font-weight: 800; }
+  .ubah p { color: var(--tinta-2); }
+  .ubah .baru { color: var(--tinta); font-weight: 500; }
+  .ubah p b { display: block; font-size: 0.9rem; color: var(--tinta); }
+  .ubah .baru b { color: var(--api-teks); }
+  @media (min-width: 62em) { .ubah li { grid-template-columns: 1fr 1.3fr 1.3fr; } }
+  .ukur { background: var(--putih); }
+  .tabel { overflow-x: auto; margin-block: 2rem; }
+  .ukur table { width: 100%; border-collapse: collapse; }
+  .ukur th, .ukur td { text-align: left; padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--garis-kuat); vertical-align: baseline; }
+  .ukur tbody td { font-weight: 800; font-size: clamp(1.15rem, 0.7rem + 2.2vw, 2.5rem); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .ukur tbody td:last-child { color: var(--api-teks); }
+  .ukur .catatan + .catatan { margin-top: 0.75rem; }
+  .lanjut { display: block; padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .lanjut .wadah { display: grid; gap: 0.75rem; }
+  .lanjut b { font-weight: 800; font-size: var(--t-2); line-height: 1.05; letter-spacing: -0.045em; max-width: 22ch; }
+  .lanjut:hover b { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+  .lanjut:focus-visible { outline-offset: -8px; }
+</style>

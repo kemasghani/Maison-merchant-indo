@@ -1,0 +1,22 @@
+// Cloudflare Workers: hasil build Astro (./dist) sebagai aset statis, ditambah satu Worker kecil untuk /api/kontak.
+// Deploy: npm run deploy. Langkah lengkap ada di README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firecommerce-id",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  // Email Routing di zona fireecommerce.com. Penerima disimpan sebagai secret CONTACT_TO.
+  "send_email": [{ "name": "MAIL" }],
+  // 5 kiriman per menit per alamat IP
+  "ratelimits": [{ "name": "CONTACT_LIMIT", "namespace_id": "4202", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true }
+  // Setelah domainnya diputuskan, aktifkan baris ini (samakan dengan src/data/url.mjs):
+  // ,"routes": [{ "pattern": "id.fireecommerce.com", "custom_domain": true }]
+}

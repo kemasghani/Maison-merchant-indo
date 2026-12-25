@@ -1,0 +1,48 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import Tanya from '@/components/Tanya.astro';
+import Penutup from '@/components/Penutup.astro';
+import { langkah, tanyaUmum } from '@/data/layanan';
+const prinsip = [
+  { j: 'Mulai dari halaman produk', i: 'Beranda yang indah tidak banyak membantu kalau halaman produknya membingungkan. Jadi halaman produk yang kami rancang duluan.' },
+  { j: 'Ponsel dulu, baru desktop', i: 'Foto, harga, pilihan, dan tombol beli harus mudah dijangkau di layar kecil. Setelah itu baru dilebarkan.' },
+  { j: 'Teksnya ditulis, tidak ditempel belakangan', i: 'Desain dibuat dengan kalimat yang sebenarnya, supaya ukuran, bahan, dan aturan retur memang punya tempat.' },
+  { j: 'Aplikasi tambahan seperlunya', i: 'Setiap aplikasi menambah biaya bulanan dan bisa memperlambat toko. Kalau bisa dibuat langsung di tema, kami buat di situ.' },
+];
+---
+<Dasar judul="Cara Kerja Pembuatan Website Ecommerce | FireCommerce" deskripsi="Lima langkah dari brief sampai toko dibuka, lengkap dengan apa yang kamu kerjakan dan apa yang kami kerjakan di setiap langkahnya." bidang={bidang.rumah}>
+  <KepalaHalaman warna="var(--rumah)" judul="Kamu tahu apa yang terjadi di setiap langkah" antar="Bikin website sering terasa lama karena tidak jelas sedang menunggu siapa. Makanya di setiap langkah kami tulis bagian kamu dan bagian kami." />
+  <section class="wadah bagian" aria-label="Langkah kerja">
+    <ol role="list">
+      {langkah.map((l, i) => (
+        <li><span class="no" aria-hidden="true">{i + 1}</span><div><h2>{l.nama}</h2><p>{l.isi}</p></div>
+          <dl><div><dt>Bagian kamu</dt><dd>{l.kamu}</dd></div><div><dt>Bagian kami</dt><dd>{l.kami}</dd></div></dl></li>
+      ))}
+    </ol>
+  </section>
+  <section class="prinsip"><div class="wadah bagian">
+    <h2 class="t-2">Yang selalu kami pegang waktu merancang</h2>
+    <div class="grid">{prinsip.map((p) => <div><h3>{p.j}</h3><p>{p.i}</p></div>)}</div>
+  </div></section>
+  <Tanya judul="Sebelum mulai" isi={tanyaUmum.slice(0, 3)} />
+  <Penutup warna="var(--makanan)" />
+</Dasar>
+<style>
+  ol li { display: grid; gap: 1.25rem 2.5rem; padding-block: clamp(2rem, 4vw, 3.5rem); border-top: 2px solid var(--tinta); }
+  .no { font-weight: 800; font-size: clamp(4rem, 2rem + 7vw, 8.5rem); line-height: 0.8; letter-spacing: -0.07em; color: var(--api); }
+  h2 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.5rem); }
+  ol p { margin-top: 0.9rem; color: var(--tinta-2); max-width: 34rem; }
+  dl { display: grid; gap: 1rem; align-content: start; }
+  dl div { background: var(--putih); border-radius: var(--r); padding: 1rem 1.25rem; }
+  dl div:first-child { background: var(--fashion); }
+  dt { font-size: 0.9rem; }
+  dd { margin: 0; font-weight: 700; }
+  .prinsip { background: var(--malam); color: var(--putih); }
+  .prinsip .grid { display: grid; gap: 2.5rem 4rem; margin-top: clamp(2rem, 4vw, 4rem); }
+  .prinsip h3 { font-size: var(--t-3); font-weight: 800; margin-bottom: 0.5rem; }
+  .prinsip p { color: var(--malam-teks); max-width: 34rem; }
+  @media (min-width: 48em) { .prinsip .grid { grid-template-columns: 1fr 1fr; } dl { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 62em) { ol li { grid-template-columns: 8rem 1.4fr 1fr; } dl { grid-template-columns: 1fr; } }
+</style>

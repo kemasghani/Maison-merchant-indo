@@ -1,0 +1,26 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import KartuKarya from '@/components/KartuKarya.astro';
+import Penutup from '@/components/Penutup.astro';
+import { caraUkur, karya } from '@/data/karya';
+import { catatanKarya } from '@/data/situs';
+---
+<Dasar judul="Karya: Konsep Halaman Produk Ecommerce | FireCommerce" deskripsi="Konsep desain ulang halaman produk untuk fashion, makanan, sepatu, dan dekorasi rumah. Lihat halaman asli, hasilnya, dan alasan tiap perubahan." bidang={bidang.fashion}>
+  <KepalaHalaman warna={bidang.fashion} judul="Halaman aslinya, lalu versi kami" antar="Kami mengerjakan halaman-halaman ini untuk memperlihatkan cara kami berpikir. Buka salah satunya, gulir kedua ponselnya, lalu baca alasan di balik setiap perubahan." />
+  <section class="wadah bagian">
+    <div class="grid">{karya.map((k, i) => <KartuKarya karya={k} tingkat="h2" lebar={i % 4 === 1 || i % 4 === 2} />)}</div>
+    <div class="nota"><p class="catatan">{catatanKarya}</p><p class="catatan">Tentang angkanya: skor per halaman, bukan rata-rata. {caraUkur}</p></div>
+  </section>
+  <Penutup warna="var(--rumah)" />
+</Dasar>
+<style>
+  .grid { display: grid; gap: 3.5rem 2rem; }
+  .nota { display: grid; gap: 1rem; margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--garis-kuat); }
+  @media (min-width: 62em) {
+    .grid { grid-template-columns: repeat(12, 1fr); gap: 5rem 2rem; }
+    .grid > :global(*) { grid-column: span 5; }
+    .grid > :global(:nth-child(4n + 2)), .grid > :global(:nth-child(4n + 3)) { grid-column: span 7; }
+  }
+</style>

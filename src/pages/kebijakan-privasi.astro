@@ -1,0 +1,23 @@
+---
+import Dasar from '@/layouts/Dasar.astro';
+import { situs } from '@/data/situs';
+---
+<Dasar judul="Kebijakan Privasi | FireCommerce" deskripsi="Data apa yang kami terima lewat situs ini, untuk apa dipakai, siapa yang memprosesnya, dan cara meminta data kamu dihapus.">
+  <article class="wadah bagian"><div class="prosa">
+    <h1 class="t-1">Kebijakan privasi</h1>
+    <p>Berlaku sejak 25 Desember 2026.</p>
+    <h2>Data yang kami terima</h2>
+    <p>Kami hanya menerima data yang kamu kirim lewat formulir kontak atau email: nama brand, kategori dan kebutuhan yang kamu pilih, nama kamu, email atau nomor WhatsApp, tautan toko, dan cerita yang kamu tulis.</p>
+    <p>Situs ini tidak memasang cookie, pelacak iklan, atau alat analitik. Nama brand yang diketik di beranda diolah di browser kamu, dan baru dibawa ke formulir kalau kamu menekan tombolnya.</p>
+    <h2>Untuk apa dipakai</h2>
+    <p>Untuk membalas dan menyiapkan penawaran. Kami tidak memasukkan kamu ke daftar email promosi, dan tidak menjual data kamu.</p>
+    <h2>Siapa yang memprosesnya</h2>
+    <p>Situs ini berjalan di Cloudflare. Formulir diteruskan ke email kami lewat Cloudflare dan tidak disimpan di basis data situs. Seperti layanan hosting lain, Cloudflare memproses data teknis seperti alamat IP untuk menyajikan halaman, membatasi kiriman berulang, dan menjaga keamanan. Server mereka bisa berada di luar Indonesia.</p>
+    <h2>Berapa lama disimpan</h2>
+    <p>Email kamu kami simpan selama masih dibutuhkan untuk percakapan atau pekerjaan yang berjalan. Kamu bisa meminta kami menghapusnya lebih cepat.</p>
+    <h2>Hak kamu</h2>
+    <p>Kamu bisa meminta salinan, perbaikan, atau penghapusan data, dan menarik persetujuan kamu, sesuai Undang-Undang Pelindungan Data Pribadi. Tulis ke <a href={`mailto:${situs.email}`}>{situs.email}</a>.</p>
+    <h2>Perubahan</h2>
+    <p>Kalau cara kami mengolah data berubah, halaman ini kami perbarui beserta tanggalnya.</p>
+  </div></article>
+</Dasar>

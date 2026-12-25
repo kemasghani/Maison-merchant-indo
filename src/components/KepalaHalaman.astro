@@ -1,0 +1,19 @@
+---
+/** Bidang warna di atas halaman dalam: judul besar dan satu paragraf. */
+interface Props { judul: string; antar?: string; warna: string; kembali?: { label: string; href: string } }
+const { judul, antar, warna, kembali } = Astro.props;
+---
+<section class="atas" style={`background:${warna}`}>
+  <div class="wadah">
+    {kembali && <a class="atas__kembali" href={kembali.href}>{kembali.label}</a>}
+    <h1 class="t-1">{judul}</h1>
+    {antar && <p>{antar}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .atas { padding-block: clamp(2rem, 1rem + 4vw, 5rem) clamp(2.75rem, 2rem + 4vw, 6rem); }
+  h1 { max-width: 17ch; }
+  p { font-size: var(--t-besar); font-weight: 500; line-height: 1.5; max-width: 40rem; margin-top: 1.5rem; }
+  .atas__kembali { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: 0.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+</style>

@@ -1,0 +1,38 @@
+---
+import { Picture } from 'astro:assets';
+import { detik, gambarKarya, type Karya } from '@/data/karya';
+interface Props { karya: Karya; lebar?: boolean; tingkat?: 'h2' | 'h3' }
+const { karya: k, lebar = false, tingkat: H = 'h3' } = Astro.props;
+const src = gambarKarya(k.slug, lebar ? 'after-desktop-fold' : 'after-mobile-fold');
+---
+<article class:list={['kartu', { 'kartu--lebar': lebar }]}>
+  <div class="kartu__bidang" style={`background:${k.warna}`}>
+    {!lebar && <Picture class="kartu__lama" src={gambarKarya(k.slug, 'before-mobile-fold')} alt="" widths={[240, 420]} sizes="(min-width: 62em) 14rem, 40vw" formats={['avif', 'webp']} quality={70} />}
+    <Picture class="kartu__baru" {src} alt={`Konsep halaman produk ${k.brand}: ${k.produk}`} widths={lebar ? [480, 800, 1200] : [280, 520]} sizes={lebar ? '(min-width: 62em) 46rem, 92vw' : '(min-width: 62em) 17rem, 48vw'} formats={['avif', 'webp']} quality={72} />
+  </div>
+  <div class="kartu__teks">
+    <H class="kartu__judul"><a href={`/karya/${k.slug}/`}>{k.judul}</a></H>
+    <p>{k.brand}, {k.produk}. Skor kecepatan ponsel {k.ukur.sebelum.skor} menjadi {k.ukur.sesudah.skor}, konten utama tampil dalam {detik(k.ukur.sesudah.lcp)}.</p>
+  </div>
+</article>
+<style>
+  .kartu { position: relative; display: grid; gap: 1.25rem; align-content: start; }
+  .kartu__bidang { position: relative; aspect-ratio: 4 / 3.6; border-radius: var(--r-besar); overflow: hidden; }
+  .kartu__bidang :global(img) { position: absolute; border: 2px solid var(--tinta); border-radius: 1.1rem; object-fit: cover; object-position: top; background: var(--putih); transition: transform 0.5s var(--keluar); }
+  .kartu__bidang :global(.kartu__lama) { width: 34%; height: 78%; left: 11%; top: 30%; }
+  .kartu__bidang :global(.kartu__baru) { width: 44%; height: 96%; right: 12%; top: 11%; }
+  .kartu--lebar .kartu__bidang { aspect-ratio: 4 / 3.6; }
+  .kartu--lebar .kartu__bidang :global(.kartu__baru) { width: 100%; height: 86%; left: 9%; right: auto; top: 14%; object-position: left top; }
+  .kartu__judul { font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+  .kartu__judul a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-besar); }
+  .kartu__judul a:focus-visible { outline: none; }
+  .kartu:has(a:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 6px; border-radius: var(--r-besar); }
+  .kartu__teks { display: grid; gap: 0.5rem; }
+  .kartu__teks p { color: var(--tinta-2); max-width: 34rem; }
+  @media (hover: hover) {
+    .kartu:hover a { text-decoration: underline; text-decoration-color: var(--api); text-decoration-thickness: 3px; text-underline-offset: 0.18em; }
+    .kartu:hover :global(.kartu__baru) { transform: translateY(-2.5%); }
+    .kartu:hover :global(.kartu__lama) { transform: translateY(1.5%); }
+  }
+  @media (min-width: 62em) { .kartu--lebar { height: 100%; grid-template-rows: 1fr auto; align-content: stretch; } .kartu--lebar .kartu__bidang { aspect-ratio: auto; min-height: 24rem; } }
+</style>

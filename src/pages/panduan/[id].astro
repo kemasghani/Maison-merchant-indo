@@ -1,0 +1,31 @@
+---
+import { daftarPanduan } from '@/lib/panduan';
+import { bidang } from '@/data/warna';
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import Penutup from '@/components/Penutup.astro';
+import { absUrl } from '@/data/situs';
+export const getStaticPaths = (async () => {
+  const semua = await daftarPanduan();
+  return semua.map((p, i) => ({ params: { id: p.id }, props: { p, lain: [semua[(i + 1) % semua.length]!, semua[(i + 2) % semua.length]!] } }));
+}) satisfies GetStaticPaths;
+interface Props { p: CollectionEntry<'panduan'>; lain: CollectionEntry<'panduan'>[] }
+const { p, lain } = Astro.props;
+const { Content } = await render(p);
+const tgl = p.data.terbit.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const org = { '@id': `${absUrl('/')}#organisasi` };
+const jsonLd = [{ '@type': 'Article', headline: p.data.judul, description: p.data.deskripsi, inLanguage: 'id', datePublished: p.data.terbit.toISOString(), author: org, publisher: org, mainEntityOfPage: absUrl(`/panduan/${p.id}/`), image: absUrl('/og.png') }];
+---
+<Dasar judul={p.data.seoJudul} deskripsi={p.data.deskripsi} tipe="article" jsonLd={jsonLd} bidang={bidang[p.data.warna]}>
+  <KepalaHalaman warna={bidang[p.data.warna]} judul={p.data.judul} kembali={{ label: 'Semua panduan', href: '/panduan/' }}><p class="tgl">Ditulis FireCommerce, <time datetime={p.data.terbit.toISOString().slice(0, 10)}>{tgl}</time></p></KepalaHalaman>
+  <article class="wadah bagian"><div class="prosa"><Content /></div></article>
+  <nav class="wadah lain" aria-label="Panduan lain"><h2 class="t-3">Lanjut baca</h2>{lain.map((l) => <a class="tautan" href={`/panduan/${l.id}/`}>{l.data.judul}</a>)}</nav>
+  <Penutup />
+</Dasar>
+<style>
+  .tgl { margin-top: 1.5rem; font-weight: 500; }
+  .prosa { margin-inline: auto; font-size: 1.125rem; line-height: 1.7; }
+  .lain { padding-bottom: var(--jarak); display: grid; gap: 1rem; justify-items: start; max-width: calc(42rem + var(--tepi) * 2); }
+</style>

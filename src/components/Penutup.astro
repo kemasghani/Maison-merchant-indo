@@ -1,0 +1,30 @@
+---
+/** Ajakan penutup. Di beranda, nama brand yang diketik di hero ikut disebut di sini. */
+import Panah from './Panah.astro';
+import { situs, waLink } from '@/data/situs';
+interface Props { kebutuhan?: string; warna?: string }
+const { kebutuhan, warna = 'var(--fashion)' } = Astro.props;
+const wa = waLink();
+const href = kebutuhan ? `/kontak/?kebutuhan=${encodeURIComponent(kebutuhan)}` : '/kontak/';
+---
+<section class="penutup" style={`background:${warna}`}>
+  <div class="wadah">
+    <h2>Kapan <span data-sebut="brand kamu">brand kamu</span> buka toko?</h2>
+    <div class="penutup__bawah">
+      <p>Ceritakan dulu produknya dan bagaimana kamu jualan sekarang. Dari situ kami bisa bilang apa yang perlu dibuat, dan apa yang belum perlu.</p>
+      <div class="penutup__aksi">
+        <a class="tombol" href={href} {...(kebutuhan ? {} : { 'data-bawa-brand': '' })}>Ceritakan brand kamu <Panah /></a>
+        {wa ? <a class="tombol tombol--garis" href={wa}>Chat lewat WhatsApp</a> : <a class="tombol tombol--garis" href={`mailto:${situs.email}`}>Kirim email</a>}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .penutup { padding-block: clamp(4rem, 3rem + 6vw, 8.5rem); }
+  h2 { font-size: var(--t-raksasa); letter-spacing: -0.045em; line-height: 1.02; max-width: 14ch; }
+  h2 span { overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.1em; }
+  .penutup__bawah { display: grid; gap: 1.75rem; margin-top: 2.25rem; }
+  p { font-size: var(--t-besar); max-width: 34rem; font-weight: 500; line-height: 1.5; }
+  .penutup__aksi { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (min-width: 62em) { .penutup__bawah { grid-template-columns: 1fr auto; align-items: end; } }
+</style>

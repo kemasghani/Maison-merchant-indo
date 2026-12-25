@@ -1,0 +1,191 @@
+---
+import { bidang } from '@/data/warna';
+import Dasar from '@/layouts/Dasar.astro';
+import Toko from '@/components/beranda/Toko.astro';
+import Hitungan from '@/components/beranda/Hitungan.astro';
+import Struk from '@/components/beranda/Struk.astro';
+import KartuKarya from '@/components/KartuKarya.astro';
+import Tanya from '@/components/Tanya.astro';
+import Penutup from '@/components/Penutup.astro';
+import { bps, persen } from '@/data/fakta';
+import { caraUkur, detik, karya, rataUkur } from '@/data/karya';
+import { langkah, layanan, tanyaUmum } from '@/data/layanan';
+import { absUrl, catatanKarya, situs } from '@/data/situs';
+
+const pilih = ['kachel', 'lume', 'really-well-made', 'hayaa'].map((s) => karya.find((k) => k.slug === s)!);
+const banding = [
+  ['Pembeli baru', 'Sudah ramai, jadi lebih mudah ditemukan.', 'Harus didatangkan sendiri lewat iklan, media sosial, atau pencarian.'],
+  ['Tampilan', 'Mengikuti format yang sama untuk semua penjual.', 'Mengikuti brand kamu, dari foto sampai cara menjelaskan produk.'],
+  ['Produk pesaing', 'Sering muncul di halaman yang sama.', 'Hanya ada produk kamu.'],
+  ['Data pelanggan', 'Terbatas pada yang dibagikan marketplace.', 'Tercatat di toko kamu, sesuai izin pelanggan.'],
+  ['Biaya', 'Potongan dari setiap pesanan.', 'Langganan bulanan, biaya transaksi, dan payment gateway.'],
+];
+const jsonLd = [
+  { '@type': 'WebSite', name: situs.nama, url: absUrl('/'), inLanguage: 'id' },
+  { '@type': 'Service', name: 'Pembuatan website ecommerce', provider: { '@id': `${absUrl('/')}#organisasi` }, areaServed: { '@type': 'Country', name: 'Indonesia' }, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Layanan', itemListElement: layanan.map((l) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: l.nama, description: l.singkat, url: absUrl(`/layanan/${l.slug}/`) } })) } },
+  { '@type': 'FAQPage', mainEntity: tanyaUmum.map((x) => ({ '@type': 'Question', name: x.t, acceptedAnswer: { '@type': 'Answer', text: x.j } })) },
+];
+---
+<Dasar judul="Jasa Website Ecommerce untuk Brand Indonesia | FireCommerce" deskripsi="FireCommerce membuat website ecommerce untuk brand Indonesia: desain khusus, halaman produk, QRIS dan virtual account, sampai ongkir. Lihat karyanya." jsonLd={jsonLd} bidang={bidang.makanan}>
+  <Toko />
+
+  <section class="bagian wadah" aria-labelledby="karya">
+    <div class="kepala-bagian">
+      <h2 class="t-2" id="karya">Orang tidak bisa pegang barangnya, jadi halamannya yang harus menjelaskan</h2>
+      <p class="antar">Kami mengambil halaman produk yang sudah ada, mencari bagian yang membingungkan, lalu merancangnya ulang. Setiap perubahan ada alasannya, dan semuanya bisa kamu baca.</p>
+    </div>
+    <div class="karya">{pilih.map((k, i) => <div class="naik"><KartuKarya karya={k} lebar={i === 0 || i === 3} /></div>)}</div>
+    <div class="karya__kaki"><a class="tombol tombol--garis" href="/karya/">Lihat semua karya</a><p class="catatan">{catatanKarya}</p></div>
+  </section>
+
+  <section class="fakta">
+    <div class="wadah bagian">
+      <div class="fakta__angka">
+        <h2><span>{persen(bps.saluran[3].persen)}</span> usaha e-commerce di Indonesia berjualan lewat website.</h2>
+        <div>
+          <ul role="list">
+            {bps.saluran.map((s) => <li class:list={{ web: s.nama === 'Website' }}><span>{s.nama}</span><b>{persen(s.persen)}</b><i style={`--p:${s.persen / 100}`}></i></li>)}
+          </ul>
+          <p class="catatan">Sumber: <a href={bps.url}>{bps.sumber}</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian wadah" aria-labelledby="banding">
+    <div class="kepala-bagian">
+      <h2 class="t-2" id="banding">Tetap jualan di marketplace, tapi punya toko sendiri juga</h2>
+      <p class="antar">Dua tempat ini gunanya berbeda. Marketplace membantu orang menemukan kamu, sedangkan toko sendiri membuat mereka mengenal dan kembali ke brand kamu.</p>
+    </div>
+    <div class="banding" role="region" aria-label="Perbandingan marketplace dan website sendiri" tabindex="0">
+      <table>
+        <thead><tr><td></td><th scope="col">Marketplace</th><th scope="col">Website sendiri</th></tr></thead>
+        <tbody>{banding.map(([a, b, c]) => <tr><th scope="row">{a}</th><td data-k="Marketplace">{b}</td><td data-k="Website sendiri">{c}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <Hitungan />
+  </section>
+
+  <section class="layanan" aria-labelledby="layanan">
+    <div class="wadah bagian">
+      <h2 class="t-2" id="layanan">Mulai dari yang paling kamu butuhkan sekarang</h2>
+      <ul role="list">
+        {layanan.map((l) => <li><a href={`/layanan/${l.slug}/`}><h3>{l.nama}</h3><p>{l.singkat}</p></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="isi">
+    <div class="wadah bagian isi__dalam">
+      <div>
+        <h2 class="t-2">Yang kamu terima, ditulis satu per satu</h2>
+        <p class="antar">Penawaran kami bentuknya seperti struk: setiap pekerjaan punya baris dan harganya sendiri. Kalau ada bagian yang belum perlu, tinggal dicoret sebelum mulai.</p>
+        <p class="antar">Toko dan domainnya terdaftar atas nama kamu sejak awal, jadi tidak ada yang perlu diminta kembali nanti.</p>
+      </div>
+      <Struk />
+    </div>
+  </section>
+
+  <section class="bagian wadah" aria-labelledby="cara">
+    <div class="kepala-bagian"><h2 class="t-2" id="cara">Dari cerita sampai toko dibuka</h2></div>
+    <ol class="cara" role="list">{langkah.map((l, i) => <li class="naik"><span aria-hidden="true">{i + 1}</span><h3>{l.nama}</h3><p>{l.isi}</p></li>)}</ol>
+    <p class="cara__kaki"><a class="tautan" href="/cara-kerja/">Lihat siapa mengerjakan apa di tiap langkah</a></p>
+  </section>
+
+  <section class="cepat">
+    <div class="wadah bagian">
+      <h2 class="t-2">Produknya harus sudah terlihat sebelum orang keburu pergi</h2>
+      <div class="cepat__dua">
+        <div><p>Halaman asli</p><b>{detik(rataUkur.lcp.sebelum)}</b><i style="--p:1"></i><span>Skor Lighthouse {rataUkur.skor.sebelum}</span></div>
+        <div class="kita"><p>Konsep kami</p><b>{detik(rataUkur.lcp.sesudah)}</b><i style={`--p:${rataUkur.lcp.sesudah / rataUkur.lcp.sebelum}`}></i><span>Skor Lighthouse {rataUkur.skor.sesudah}</span></div>
+      </div>
+      <p class="cepat__jelas">Waktu sampai konten utama tampil di ponsel.</p>
+      <p class="catatan">Rata-rata dari karya yang tampil di situs ini. {caraUkur}</p>
+    </div>
+  </section>
+
+  <Tanya judul="Yang biasanya ditanyakan dulu" isi={tanyaUmum} />
+  <Penutup />
+</Dasar>
+
+<style>
+  .karya { display: grid; gap: 3.5rem 2rem; }
+  .karya > div { display: grid; }
+  .karya__kaki { display: grid; gap: 1.5rem; justify-items: start; margin-top: 3.5rem; }
+
+  .fakta { background: var(--malam); color: var(--putih); }
+  .fakta__angka { display: grid; gap: 3rem; align-items: end; }
+  .fakta h2 { font-size: var(--t-2); font-weight: 700; line-height: 1.1; max-width: 17ch; }
+  .fakta h2 span { display: block; font-weight: 800; font-size: clamp(5rem, 1rem + 15vw, 13rem); letter-spacing: -0.06em; line-height: 1.12; color: var(--api); margin-left: -0.04em; }
+  .fakta ul { display: grid; gap: 1.35rem; }
+  .fakta li { display: grid; grid-template-columns: 1fr auto; gap: 0.45rem 1rem; }
+  .fakta li b { font-variant-numeric: tabular-nums; }
+  .fakta li i { grid-column: 1 / -1; height: 0.9rem; border-radius: 0.25rem; background: linear-gradient(90deg, var(--garis-kuat) calc(var(--p) * 100%), var(--malam-2) 0); }
+  .fakta li.web i { background: linear-gradient(90deg, var(--api) calc(var(--p) * 100%), var(--malam-2) 0); }
+  .fakta .catatan { color: var(--malam-teks); margin-top: 1.75rem; }
+  .fakta .catatan a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .fakta :focus-visible { outline-color: var(--putih); }
+
+  .banding { margin-bottom: clamp(2.5rem, 5vw, 5rem); }
+  .banding table { width: 100%; border-collapse: collapse; }
+  .banding th, .banding td { text-align: left; vertical-align: top; padding: 1.15rem 1.5rem 1.15rem 0; }
+  .banding tbody tr { border-top: 1px solid var(--garis-kuat); }
+  .banding thead th { font-size: var(--t-3); font-weight: 800; letter-spacing: -0.03em; }
+  .banding tbody th { font-weight: 700; width: 22%; }
+  .banding tbody td { color: var(--tinta-2); width: 39%; }
+  .banding tbody td:last-child { color: var(--tinta); font-weight: 600; }
+  @media (max-width: 39.99em) {
+    .banding thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .banding table, .banding tbody, .banding tr, .banding th, .banding td { display: block; width: auto !important; }
+    .banding tbody tr { padding-block: 1.1rem; }
+    .banding tbody th { font-size: 1.2rem; font-weight: 800; padding: 0 0 0.6rem; }
+    .banding tbody td { padding: 0.25rem 0; }
+    .banding tbody td::before { content: attr(data-k); display: block; font-size: 0.875rem; font-weight: 700; color: var(--tinta); margin-top: 0.35rem; }
+    .banding tbody td:last-child::before { color: var(--api-teks); }
+  }
+
+  .layanan { background: var(--skincare); }
+  .layanan ul { margin-top: clamp(2rem, 4vw, 4rem); border-bottom: 2px solid var(--tinta); }
+  .layanan li { border-top: 2px solid var(--tinta); }
+  .layanan a { display: grid; gap: 0.5rem 2rem; padding-block: clamp(1.25rem, 2.5vw, 2.25rem); transition: padding 0.35s var(--keluar), background-color 0.25s, color 0.25s; }
+  .layanan h3 { font-size: clamp(1.75rem, 1.1rem + 2.9vw, 3.5rem); font-weight: 800; letter-spacing: -0.042em; line-height: 1.05; }
+  .layanan li p { max-width: 30rem; font-weight: 500; }
+  @media (hover: hover) { .layanan a:hover { background: var(--tinta); color: var(--putih); padding-inline: 1.5rem; } }
+  @media (min-width: 62em) { .layanan a { grid-template-columns: 1.5fr 1fr; align-items: center; } }
+
+  .isi { background: var(--rumah); }
+  .isi__dalam { display: grid; gap: 3rem; align-items: center; }
+  .isi .antar { color: var(--tinta); margin-top: 1.5rem; font-weight: 500; }
+  @media (min-width: 62em) { .isi__dalam { grid-template-columns: 1.1fr 1fr; gap: 5rem; } }
+
+  .cara { display: grid; gap: 2.25rem; }
+  .cara li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.4rem 1rem; }
+  .cara span { grid-row: span 2; font-weight: 800; font-size: 3.5rem; line-height: 0.85; letter-spacing: -0.06em; color: var(--api); }
+  .cara h3 { font-size: var(--t-3); font-weight: 800; }
+  .cara p { color: var(--tinta-2); max-width: 36rem; }
+  .cara__kaki { margin-top: 2.5rem; }
+  @media (min-width: 62em) {
+    .cara { grid-template-columns: repeat(5, 1fr); gap: 1.75rem; }
+    .cara li { display: block; border-top: 2px solid var(--tinta); padding-top: 1.25rem; }
+    .cara span { display: block; font-size: 5rem; margin-bottom: 1.75rem; }
+    .cara h3 { margin-bottom: 0.6rem; min-height: 2.5em; }
+    .cara p { font-size: 1rem; }
+  }
+
+  .cepat { background: var(--putih); }
+  .cepat h2 { max-width: 20ch; }
+  .cepat__dua { display: grid; gap: 2rem; margin-top: clamp(2rem, 4vw, 4rem); }
+  .cepat__dua p { font-weight: 700; }
+  .cepat__dua b { display: block; font-weight: 800; font-size: clamp(2.8rem, 1.5rem + 6vw, 6rem); letter-spacing: -0.06em; line-height: 1.05; }
+  .cepat__dua i { display: block; height: 2.25rem; margin-block: 0.75rem 0.6rem; border-radius: 0.4rem; background: linear-gradient(90deg, var(--tinta) calc(var(--p) * 100%), var(--kertas) 0); }
+  .cepat__dua .kita i { background: linear-gradient(90deg, var(--api) calc(var(--p) * 100%), var(--kertas) 0); }
+  .cepat__jelas { font-weight: 600; margin-block: 1.75rem 0.5rem; }
+
+  @media (min-width: 62em) {
+    .karya { grid-template-columns: repeat(12, 1fr); gap: 5rem 2rem; }
+    .karya > :nth-child(1), .karya > :nth-child(4) { grid-column: span 7; }
+    .karya > :nth-child(2), .karya > :nth-child(3) { grid-column: span 5; }
+    .karya__kaki { grid-template-columns: auto 1fr; gap: 3rem; align-items: center; }
+    .fakta__angka { grid-template-columns: 1.25fr 1fr; gap: 5rem; }
+  }
+</style>

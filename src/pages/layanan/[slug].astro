@@ -1,0 +1,59 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Dasar from '@/layouts/Dasar.astro';
+import KepalaHalaman from '@/components/KepalaHalaman.astro';
+import KartuKarya from '@/components/KartuKarya.astro';
+import Tanya from '@/components/Tanya.astro';
+import Penutup from '@/components/Penutup.astro';
+import { bidang } from '@/data/warna';
+import { caraUkur, karya } from '@/data/karya';
+import { layanan, tanyaUmum, type Layanan } from '@/data/layanan';
+import { absUrl, catatanKarya } from '@/data/situs';
+
+export const getStaticPaths = (() => layanan.map((l) => ({ params: { slug: l.slug }, props: { l } }))) satisfies GetStaticPaths;
+interface Props { l: Layanan }
+const { l } = Astro.props;
+const latar = bidang[l.warna];
+const tanya = [...l.tanya, ...tanyaUmum.slice(0, 3)];
+const jsonLd = [
+  { '@type': 'Service', name: l.nama, description: l.seo.deskripsi, url: absUrl(`/layanan/${l.slug}/`), provider: { '@id': `${absUrl('/')}#organisasi` }, areaServed: { '@type': 'Country', name: 'Indonesia' } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Layanan', item: absUrl('/layanan/') }, { '@type': 'ListItem', position: 2, name: l.nama }] },
+];
+---
+<Dasar judul={l.seo.judul} deskripsi={l.seo.deskripsi} jsonLd={jsonLd} bidang={latar}>
+  <KepalaHalaman warna={latar} judul={l.judul} antar={l.intro} kembali={{ label: 'Semua layanan', href: '/layanan/' }}>
+    <a class="tombol mulai" href={`/kontak/?kebutuhan=${encodeURIComponent(l.kebutuhan)}`}>Minta penawaran</a>
+  </KepalaHalaman>
+  <section class="wadah bagian dua" aria-labelledby="cocok">
+    <h2 class="t-2" id="cocok">Cocok kalau ini sedang terjadi</h2>
+    <ul role="list" class="cocok">{l.cocok.map((c) => <li>{c}</li>)}</ul>
+  </section>
+  <section class="dapat"><div class="wadah bagian">
+    <h2 class="t-2">Yang kami kerjakan</h2>
+    <dl>{l.dapat.map((d) => <div><dt>{d.nama}</dt><dd>{d.isi}</dd></div>)}</dl>
+  </div></section>
+  <section class="wadah bagian dua" aria-labelledby="siap">
+    <div><h2 class="t-2" id="siap">Yang perlu kamu siapkan</h2><p class="antar siap">Tidak harus lengkap di awal. Kalau ada yang belum punya, tulis saja di brief.</p></div>
+    <ul role="list" class="cocok">{l.siapkan.map((c) => <li>{c}</li>)}</ul>
+  </section>
+  <section class="wadah contoh" aria-labelledby="contoh">
+    <h2 class="t-2" id="contoh">Contoh cara kami merancang</h2>
+    <div class="grid">{l.contoh.map((s) => <KartuKarya karya={karya.find((k) => k.slug === s)!} />)}</div>
+    <p class="catatan">{catatanKarya}</p><p class="catatan">{caraUkur}</p>
+  </section>
+  <Tanya judul="Pertanyaan soal layanan ini" isi={tanya} />
+  <Penutup kebutuhan={l.kebutuhan} warna={latar} />
+</Dasar>
+<style>
+  .mulai { margin-top: 2rem; }
+  .dua { display: grid; gap: 2rem; align-items: start; }
+  .siap { margin-top: 1.25rem; }
+  .cocok li { font-size: var(--t-3); font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; padding-block: 1.25rem; border-top: 2px solid var(--tinta); }
+  .dapat { background: var(--malam); color: var(--putih); }
+  dl { display: grid; gap: 2.25rem 3rem; margin-top: clamp(2rem, 4vw, 4rem); }
+  dt { font-weight: 800; font-size: var(--t-3); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+  dd { margin: 0; color: var(--malam-teks); max-width: 32rem; }
+  .contoh .grid { display: grid; gap: 3rem 2rem; margin-block: clamp(2rem, 4vw, 4rem) 2.5rem; }
+  @media (min-width: 48em) { dl, .contoh .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 62em) { .dua { grid-template-columns: 1fr 1.2fr; gap: 5rem; } }
+</style>
